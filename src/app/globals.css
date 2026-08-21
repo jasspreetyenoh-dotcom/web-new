@@ -2378,47 +2378,6 @@ footer {
     padding: 0 !important;
   }
 
-  /* Horizontal Snap Slideshow Carousel for Graphics on Mobile (No cropping) */
-  .graphics-grid-wrap {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scroll-snap-type: x mandatory !important;
-    -webkit-overflow-scrolling: touch !important;
-    gap: 14px !important;
-    padding: 8px 4px 20px 4px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    scrollbar-width: none !important;
-  }
-  .graphics-grid-wrap::-webkit-scrollbar {
-    display: none !important;
-  }
-  .graphics-grid-wrap > * {
-    flex: 0 0 200px !important;
-    width: 200px !important;
-    min-width: 200px !important;
-    max-width: 200px !important;
-    aspect-ratio: 4/5 !important;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
-  }
-  .graphics-grid-wrap > div,
-  .graphics-grid-wrap > a,
-  .graphics-grid-wrap > a > div {
-    height: 100% !important;
-    border-radius: 20px !important;
-    border: 2.5px solid var(--ink) !important;
-    box-shadow: 4px 5px 0 var(--ink) !important;
-    background: #ffffff !important;
-    overflow: hidden !important;
-  }
-  .graphics-grid-wrap img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: contain !important;
-    background-color: #ffffff !important;
-  }
 
   /* Horizontal Snap Slideshow Carousel for Website Screenshots on Mobile */
   .website-grid-wrap {
@@ -2718,10 +2677,6 @@ body.modal-open [class*="Dock"] {
   }
   .horizontal-reels-grid {
     grid-template-columns: 1fr !important;
-    gap: 12px !important;
-  }
-  .graphics-grid-wrap {
-    grid-template-columns: repeat(2, 1fr) !important;
     gap: 12px !important;
   }
   .cs-section {

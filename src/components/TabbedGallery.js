@@ -231,6 +231,7 @@ export default function TabbedGallery({ gallery = [] }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
+  const [activeGraphicIndex, setActiveGraphicIndex] = useState(0);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -249,6 +250,16 @@ export default function TabbedGallery({ gallery = [] }) {
     const index = Math.round(scrollPosition / itemWidth);
     if (index !== activeReelIndex) {
       setActiveReelIndex(Math.min(Math.max(index, 0), 12));
+    }
+  };
+
+  const handleGraphicsScroll = (e) => {
+    const container = e.target;
+    const scrollPosition = container.scrollLeft;
+    const itemWidth = (container.firstElementChild?.offsetWidth || 240) + 16;
+    const index = Math.round(scrollPosition / itemWidth);
+    if (index !== activeGraphicIndex) {
+      setActiveGraphicIndex(Math.min(Math.max(index, 0), 12));
     }
   };
 
@@ -350,9 +361,11 @@ export default function TabbedGallery({ gallery = [] }) {
   return (
     <div style={{ marginTop: "40px" }}>
       <style>{`
-        .horizontal-reels-slider {
+        .horizontal-reels-slider,
+        .horizontal-graphics-slider {
           display: flex !important;
           flex-direction: row !important;
+          align-items: center !important;
           overflow-x: auto !important;
           scroll-snap-type: x mandatory !important;
           -webkit-overflow-scrolling: touch !important;
@@ -361,19 +374,19 @@ export default function TabbedGallery({ gallery = [] }) {
           width: 100% !important;
           padding-top: 16px !important;
           padding-bottom: 16px !important;
-          padding-left: 20px !important;
-          padding-right: 20px !important;
+          padding-left: 4px !important;
+          padding-right: 4px !important;
           margin-top: -12px !important;
           gap: 16px !important;
         }
-        .horizontal-reels-slider::-webkit-scrollbar {
+        .horizontal-reels-slider::-webkit-scrollbar,
+        .horizontal-graphics-slider::-webkit-scrollbar {
           display: none !important;
         }
 
         @media (max-width: 768px) {
           .website-grid-wrap,
           .insta-grid-wrap,
-          .graphics-grid-wrap,
           .youtube-grid-wrap {
             display: flex !important;
             flex-direction: column !important;
@@ -385,18 +398,29 @@ export default function TabbedGallery({ gallery = [] }) {
 
           .mobile-web-tile,
           .pc-web-tile,
-          .insta-grid-tile,
-          .graphic-card {
+          .insta-grid-tile {
             max-width: 310px !important;
             width: 100% !important;
             margin: 0 auto !important;
           }
 
           .horizontal-reels-slider .reel-card {
-            flex: 0 0 75vw !important;
-            width: 75vw !important;
+            flex: 0 0 72vw !important;
+            width: 72vw !important;
             max-width: 240px !important;
             aspect-ratio: 9/16 !important;
+            margin: 0 !important;
+            scroll-snap-align: center !important;
+            border: 1.5px solid rgba(15,23,42,0.25) !important;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08) !important;
+            border-radius: 14px !important;
+          }
+
+          .horizontal-graphics-slider .graphic-card {
+            flex: 0 0 72vw !important;
+            width: 72vw !important;
+            max-width: 260px !important;
+            aspect-ratio: 4/5 !important;
             margin: 0 !important;
             scroll-snap-align: center !important;
             border: 1.5px solid rgba(15,23,42,0.25) !important;
@@ -676,38 +700,6 @@ export default function TabbedGallery({ gallery = [] }) {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
-                {/* Scroll buttons down at title level */}
-                <div className="carousel-nav-btns" style={{ display: "flex", gap: "6px" }}>
-                  <button 
-                    onClick={() => scrollContainer(reelsRef, "left")} 
-                    style={{
-                      width: "36px", height: "36px", borderRadius: "50%",
-                      background: "rgba(15, 23, 42, 0.05)", border: "none",
-                      cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "var(--ink)", transition: "background 0.2s"
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.1)"}
-                    onMouseLeave={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.05)"}
-                    aria-label="Scroll left"
-                  >
-                    <VscChevronLeft size={20} />
-                  </button>
-                  <button 
-                    onClick={() => scrollContainer(reelsRef, "right")} 
-                    style={{
-                      width: "36px", height: "36px", borderRadius: "50%",
-                      background: "rgba(15, 23, 42, 0.05)", border: "none",
-                      cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "var(--ink)", transition: "background 0.2s"
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.1)"}
-                    onMouseLeave={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.05)"}
-                    aria-label="Scroll right"
-                  >
-                    <VscChevronRight size={20} />
-                  </button>
-                </div>
-
                 {activeTab === "All" && allReels.length > 4 && !isMobile && (
                   <button
                     onClick={() => setActiveTab("Reels")}
@@ -1052,38 +1044,6 @@ export default function TabbedGallery({ gallery = [] }) {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
-                {/* Scroll buttons down at title level */}
-                <div className="carousel-nav-btns" style={{ display: "flex", gap: "6px" }}>
-                  <button 
-                    onClick={() => scrollContainer(graphicsRef, "left")} 
-                    style={{
-                      width: "36px", height: "36px", borderRadius: "50%",
-                      background: "rgba(15, 23, 42, 0.05)", border: "none",
-                      cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "var(--ink)", transition: "background 0.2s"
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.1)"}
-                    onMouseLeave={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.05)"}
-                    aria-label="Scroll left"
-                  >
-                    <VscChevronLeft size={20} />
-                  </button>
-                  <button 
-                    onClick={() => scrollContainer(graphicsRef, "right")} 
-                    style={{
-                      width: "36px", height: "36px", borderRadius: "50%",
-                      background: "rgba(15, 23, 42, 0.05)", border: "none",
-                      cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-                      color: "var(--ink)", transition: "background 0.2s"
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.1)"}
-                    onMouseLeave={(e) => e.currentTarget.style.background = "rgba(15, 23, 42, 0.05)"}
-                    aria-label="Scroll right"
-                  >
-                    <VscChevronRight size={20} />
-                  </button>
-                </div>
-
                 {activeTab === "All" && allGraphics.length > 4 && !isMobile && (
                   <button
                     onClick={() => setActiveTab("Graphics")}
@@ -1096,44 +1056,63 @@ export default function TabbedGallery({ gallery = [] }) {
               </div>
             </div>
 
-            <div ref={graphicsRef} className="graphics-grid-wrap" style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-              gap: "24px",
-              alignItems: "start"
-            }}>
+            <div 
+              ref={graphicsRef} 
+              onScroll={handleGraphicsScroll}
+              className="horizontal-graphics-slider" 
+              style={{
+                display: "flex",
+                overflowX: "auto",
+                scrollSnapType: "x mandatory",
+                gap: "16px",
+                paddingBottom: "12px",
+                WebkitOverflowScrolling: "touch",
+                scrollbarWidth: "none",
+                width: "100%"
+              }}
+            >
               {allGraphics.map((item, idx) => (
                 <motion.div
-                  key={idx + item.src}
+                  key={"g-" + idx + item.src}
                   onClick={() => openLightbox(filteredGallery.indexOf(item))}
-                  whileHover={{ y: -12, scale: 1.04, boxShadow: "0 20px 36px rgba(0,0,0,0.22), 4px 6px 0 var(--ink)" }}
+                  whileHover={!isMobile ? { y: -8, scale: 1.03, boxShadow: "0 20px 36px rgba(0,0,0,0.22), 4px 6px 0 var(--ink)" } : {}}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   className="graphic-card"
                   style={{
+                    flex: isMobile ? "0 0 72vw" : "0 0 240px",
+                    width: isMobile ? "72vw" : "240px",
+                    maxWidth: isMobile ? "260px" : "none",
+                    minWidth: isMobile ? "0" : "220px",
+                    scrollSnapAlign: "center",
                     position: "relative",
-                    width: "100%",
-                    minWidth: 0,
-                    borderRadius: "16px",
-                    border: "2.5px solid var(--ink)",
-                    boxShadow: "0 10px 24px rgba(0,0,0,0.14), 2px 3px 0 var(--ink)",
+                    aspectRatio: item.aspectRatio || "4/5",
+                    borderRadius: "14px",
                     overflow: "hidden",
-                    cursor: "pointer",
                     background: "#000000",
-                    display: "flex",
-                    flexDirection: "column"
+                    border: isMobile ? "1px solid rgba(15,23,42,0.18)" : "2px solid var(--ink)",
+                    boxShadow: isMobile ? "0 4px 12px rgba(0,0,0,0.08)" : "0 8px 20px rgba(0,0,0,0.1), 2px 3px 0 var(--ink)",
+                    cursor: "pointer"
                   }}
                 >
                   <img 
                     src={item.src} 
                     alt={item.caption || "Brand Graphic"} 
-                    style={{ width: "100%", height: "auto", display: "block" }} 
+                    style={{ 
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      width: "100%", 
+                      height: "100%", 
+                      objectFit: "cover",
+                      display: "block" 
+                    }} 
                   />
                   <div style={{
                     position: "absolute",
                     bottom: "10px",
                     left: "50%",
                     transform: "translateX(-50%)",
-                    padding: "5px 12px",
+                    padding: "5px 14px",
                     borderRadius: "100px",
                     background: "rgba(15, 15, 15, 0.75)",
                     backdropFilter: "blur(6px)",
@@ -1151,55 +1130,46 @@ export default function TabbedGallery({ gallery = [] }) {
                     gap: "6px",
                     boxShadow: "0 4px 12px rgba(0,0,0,0.3)"
                   }}>
-                    <VscSearch /> Click to view
+                    <VscSearch size={10} style={{ color: "var(--yellow)" }} /> Click to view
                   </div>
                 </motion.div>
               ))}
-
-              {/* ── "AND MORE" TEASER TILE (Graphics) ── */}
-              <Link href="/contact" className="graphic-card" style={{ textDecoration: "none", width: "100%", maxWidth: "310px", margin: "0 auto", display: "block" }}>
-                <motion.div
-                  whileHover={{ y: -6, scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  style={{
-                    position: "relative",
-                    aspectRatio: "4/5",
-                    borderRadius: "16px",
-                    overflow: "hidden",
-                    background: "linear-gradient(145deg, #F9F6ED 0%, #EFEAD9 100%)",
-                    border: "2px solid var(--ink)",
-                    boxShadow: "0 8px 20px rgba(0,0,0,0.1), 2px 3px 0 var(--ink)",
-                    cursor: "pointer",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "16px",
-                    padding: "24px 16px",
-                    textAlign: "center"
-                  }}
-                >
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ width: "36px", height: "36px" }}>
-                      <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                      <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-                      <path d="M2 2l7.586 7.586" />
-                      <circle cx="11" cy="11" r="2" />
-                    </svg>
-                    <div style={{
-                      fontFamily: "var(--font-headings)",
-                      fontWeight: 900,
-                      fontSize: "24px",
-                      color: "var(--ink)",
-                      lineHeight: 1,
-                      textTransform: "uppercase"
-                    }}>
-                      +more
-                    </div>
-                  </div>
-                </motion.div>
-              </Link>
             </div>
+
+            {/* Dots Navigation for Posts */}
+            {allGraphics.length > 1 && (
+              <div style={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "6px",
+                marginTop: "16px"
+              }}>
+                {allGraphics.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      if (graphicsRef.current) {
+                        const itemWidth = (graphicsRef.current.firstElementChild?.offsetWidth || 240) + 16;
+                        graphicsRef.current.scrollTo({ left: i * itemWidth, behavior: "smooth" });
+                        setActiveGraphicIndex(i);
+                      }
+                    }}
+                    style={{
+                      width: activeGraphicIndex === i ? "24px" : "8px",
+                      height: "8px",
+                      borderRadius: "100px",
+                      background: activeGraphicIndex === i ? "var(--yellow)" : "rgba(15, 23, 42, 0.2)",
+                      border: activeGraphicIndex === i ? "1.5px solid var(--ink)" : "none",
+                      cursor: "pointer",
+                      transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                      padding: 0
+                    }}
+                    aria-label={`Go to post ${i + 1}`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 

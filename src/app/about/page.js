@@ -722,21 +722,7 @@ export default function AboutPage() {
           Industries We <HighlightText delay={0.2}>Transform</HighlightText>
         </h2>
         
-        <WaterGravityPills 
-          items={[
-            { text: "Immigration", bg: "var(--yellow)", color: "var(--ink)" },
-            { text: "Education", bg: "#2A2A2A", color: "var(--yellow)" },
-            { text: "Restaurants & Cafés", bg: "#FF4B4B", color: "#ffffff" },
-            { text: "Political Communication", bg: "var(--paper)", color: "var(--ink)", border: "2px solid var(--ink)" },
-            { text: "Software & SaaS", bg: "#2A2A2A", color: "var(--yellow)" },
-            { text: "Media & Content", bg: "var(--yellow)", color: "var(--ink)" },
-            { text: "Personal Brands", bg: "var(--paper)", color: "var(--ink)", border: "2px solid var(--ink)" },
-            { text: "Local Businesses", bg: "#FF4B4B", color: "#ffffff" },
-            { text: "Professional Services", bg: "#2A2A2A", color: "var(--yellow)" },
-            { text: "Retail & Hospitality", bg: "var(--yellow)", color: "var(--ink)" }
-          ]}
-          height={560}
-        />
+        <WaterGravityPills height={480} />
       </section>
 
       {/* 6. OUR CAPABILITIES */}
