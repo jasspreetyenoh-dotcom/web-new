@@ -27,7 +27,7 @@ export default function HomegrownVentures() {
       textColor: "#FFFFFF",
       subtextColor: "rgba(255, 255, 255, 0.72)",
       borderColor: "var(--ink)",
-      logo: "/logos/knduct.png",
+      logo: getCloudinaryUrl("/logos/knduct.png"),
       tags: ["Ticketing Engine", "Event Marketing", "Mobile Passes", "3D Visuals"],
       media: {
         poster: getCloudinaryUrl("/projects/knduct/birsingh-concert.png"),
@@ -38,13 +38,13 @@ export default function HomegrownVentures() {
       id: "pigeon",
       name: "Pigeon",
       category: "Hyperlocal Logistics",
-      badge: "✦ Prop Network",
-      tagline: "Ultra-Fast On-Demand Parcel & Merchant Delivery",
-      summary: "High-frequency rapid logistics network built in-house empowering local stores, D2C merchants, and consumers with seamless point-to-point courier drops and live tracking.",
+      badge: "✦ Prop Platform",
+      tagline: "Rapid Dispatch, Merchant App & Fleet Mobility",
+      summary: "Last-mile courier logistics and fleet management platform powering same-day merchant deliveries, route tracking, and automated parcel distribution across urban clusters.",
       stats: [
-        { label: "Daily Drops", value: "8.4K+" },
-        { label: "Avg Delivery", value: "18 Min" },
-        { label: "Route Success", value: "99.4%" }
+        { label: "Daily Parcels", value: "3.4K+" },
+        { label: "Dispatch Hubs", value: "8" },
+        { label: "Avg Delivery", value: "32 Mins" }
       ],
       slug: "/portfolio/pigeon",
       accent: "#10B981",
@@ -52,7 +52,7 @@ export default function HomegrownVentures() {
       textColor: "#FFFFFF",
       subtextColor: "rgba(255, 255, 255, 0.72)",
       borderColor: "var(--ink)",
-      logo: "/logos/pigeon.png",
+      logo: getCloudinaryUrl("/logos/pigeon.png"),
       tags: ["Fleet Ecosystem", "On-Demand Delivery", "Merchant App", "Live Dispatch"],
       media: {
         poster: getCloudinaryUrl("/projects/pigeon/45/pigeon 4.5 1.png"),

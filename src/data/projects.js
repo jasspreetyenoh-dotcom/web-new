@@ -1023,6 +1023,7 @@ const RAW_PROJECTS = [
 
 export const ALL_PROJECTS = RAW_PROJECTS.map(p => ({
   ...p,
+  logo: getCloudinaryUrl(p.logo),
   image: getCloudinaryUrl(p.image),
   video: p.video ? getCloudinaryUrl(p.video) : undefined,
   gallery: p.gallery ? p.gallery.map(g => ({
@@ -1030,6 +1031,7 @@ export const ALL_PROJECTS = RAW_PROJECTS.map(p => ({
     src: getCloudinaryUrl(g.src)
   })) : p.gallery
 }));
+
 
 export const projectsData = ALL_PROJECTS.reduce((acc, p) => {
   acc[p.id] = p;

@@ -1,5 +1,12 @@
 export function getCloudinaryUrl(localPath) {
-  if (!localPath || !localPath.startsWith('/projects/')) return localPath;
+  if (!localPath) return localPath;
+  if (
+    !localPath.startsWith('/projects/') && 
+    !localPath.startsWith('/logos/') && 
+    !localPath.startsWith('/assets/')
+  ) {
+    return localPath;
+  }
   
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "yrmhv4p7";
   
@@ -11,3 +18,4 @@ export function getCloudinaryUrl(localPath) {
   
   return `https://res.cloudinary.com/${cloudName}/${resourceType}/upload/v1/${pathWithoutSlash}`;
 }
+
