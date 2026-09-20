@@ -26,7 +26,11 @@ const ACCURATE_COLORS = {
   "harman-sekhon": "#EA580C",            // Rich Deep Orange (Harman Sekhon)
   "advocate-amarjeet-singh": "#1E3A8A",  // Deep Navy Blue (Adv Amajit Singh)
   "biinaii-studios": "#831843",          // Dark Plum Maroon (Biinaii)
-  "political-pr-projects": "#475569"     // Dark Slate Grey (Political pages)
+  "political-pr-projects": "#475569",    // Dark Slate Grey (Political pages)
+  "bellario-bespoke": "#632425",         // Deep Tailoring Maroon (Bellario Bespoke)
+  "knduct": "#18181B",                   // Midnight Onyx & Amber (Knduct - Homegrown)
+  "pigeon": "#00593B",                   // Forest Emerald Green (Pigeon - Homegrown)
+  "the-originals": "#1C1917"             // Espresso Charcoal Black (The Originals)
 };
 
 function ClientLogo({ project, size = "large" }) {
@@ -360,7 +364,27 @@ export default function PortfolioSPA({ params: paramsPromise }) {
                     <div className="shelf-overlay">
                       <div>
                         {/* Industry Header */}
-                        <div className="shelf-mobile-header">
+                        <div className="shelf-mobile-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          {project.isHomegrown ? (
+                            <span style={{
+                              background: "var(--yellow)",
+                              color: "var(--ink)",
+                              fontFamily: "var(--font-headings)",
+                              fontWeight: 900,
+                              fontSize: "10.5px",
+                              padding: "3px 10px",
+                              borderRadius: "100px",
+                              border: "1.5px solid var(--ink)",
+                              boxShadow: "1.5px 2px 0 var(--ink)",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.08em",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "5px"
+                            }}>
+                              ✦ Homegrown Brand
+                            </span>
+                          ) : <span />}
                           <span className="shelf-mobile-industry" style={{ color: "var(--proj-subtext-color)" }}>{project.industry}</span>
                         </div>
 
@@ -470,9 +494,26 @@ export default function PortfolioSPA({ params: paramsPromise }) {
                 <motion.div 
                   initial={{ opacity: 0, y: -15 }}
                   animate={{ opacity: 1, y: 0 }}
-                  style={{ marginBottom: "20px" }}
+                  style={{ marginBottom: "18px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}
                 >
                   <ClientLogo project={activeProject} size="large" />
+                  {activeProject.isHomegrown && (
+                    <span style={{
+                      background: "var(--yellow)",
+                      color: "var(--ink)",
+                      fontFamily: "var(--font-headings)",
+                      fontWeight: 900,
+                      fontSize: "11px",
+                      padding: "4px 14px",
+                      borderRadius: "100px",
+                      border: "2px solid var(--ink)",
+                      boxShadow: "2px 2.5px 0 var(--ink)",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.1em"
+                    }}>
+                      ✦ Homegrown Venture — Built In-House by YENOH
+                    </span>
+                  )}
                 </motion.div>
 
                 {/* Case Study Title (Crisp Solid Text, No Shadows) */}

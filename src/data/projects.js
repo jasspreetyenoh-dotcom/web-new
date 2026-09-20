@@ -60,6 +60,9 @@ const RAW_PROJECTS = [
       { type: "image", category: "Website", src: "/projects/punjab-immigration/MOBILE VIEW.jpeg", caption: "Mobile Responsive Layout & Lead Forms" },
       { type: "image", category: "Social Grid", src: "/projects/punjab-immigration/IMG_1597.PNG", caption: "Curated Instagram Grid Strategy" },
       { type: "image", category: "Graphics", src: "/projects/punjab-immigration/Study Visa  Visiter Visa  Work Visa  PR (1).png", caption: "Study & Work Visa Campaign Banners" },
+      { type: "image", category: "Graphics", src: "/projects/punjab-immigration/onecity-branch.jpg", caption: "One City. Two Addresses — New Branch Launch in Ranjit Avenue, Amritsar", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/punjab-immigration/janmashtami.jpg", caption: "Auspicious Janmashtami Festive Campaign Creative", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/punjab-immigration/shriguru-prakash-purab.jpg", caption: "Shri Guru Granth Sahib Ji Prakash Purab Brand Post", aspectRatio: "4/5" },
       { type: "image", category: "Social", src: "/projects/punjab-immigration/_punjabimmigration_.jpg", caption: "Brand Authority Post Designs" },
       { type: "image", category: "Social", src: "/projects/punjab-immigration/_punjabimmigration_1.jpg", caption: "Client Testimonial Social Creative" },
       { type: "video", category: "Reels", src: "/projects/punjab-immigration/_punjabimmigration_1779962453_3906930387473549860_67354189286.mp4", caption: "Instagram Reel Campaign 01", aspectRatio: "9/16" },
@@ -783,6 +786,237 @@ const RAW_PROJECTS = [
       { metric: "400+", label: "Videos Shot & Produced" }
     ],
     gallery: [],
+    nextProjectSlug: "bellario-bespoke"
+  },
+  {
+    id: "bellario-bespoke",
+    name: "Bellario Bespoke",
+    slug: "bellario-bespoke",
+    aspectRatio: "1/1",
+    logo: "/logos/bellario-bespoke.png",
+    industry: "Luxury Menswear & Bespoke Tailoring",
+    category: "Brand Identity",
+    year: "2025",
+    color: "#632425",
+    image: "/projects/bellario-bespoke/1.png",
+    summary: "Luxury brand identity kit, monogram design, and visual guidelines for an artisanal bespoke tailoring house.",
+    challenge: "Bellario Bespoke needed an artisanal, ultra-premium visual identity that communicated the heritage craft of bespoke tailoring, Italian elegance, and modern masculine refinement.",
+    solution: "We designed a bespoke brand identity centered around an iconic monogram formed by a tailor's needle and thread passing through the eye of the needle, coupled with a heritage color palette of Deep Maroon and Walnut Beige.",
+    testimonial: {
+      quote: "YENOH crafted an identity that speaks true luxury. The needle-and-thread monogram captures our craftsmanship perfectly and sets us apart in the bespoke tailoring industry.",
+      author: "Founder, Bellario Bespoke"
+    },
+    deliverables: [
+      "Custom Tailoring Monogram Design",
+      "Complete Brand Kit & Visual Guidelines",
+      "Heritage Color Palette Formulation",
+      "Typography & Iconography System"
+    ],
+    brandIdentity: {
+      colors: ["#632425", "#D2C1AF", "#1D1D1D", "#FFFFFF"],
+      fonts: ["Cinzel", "Satoshi"]
+    },
+    duration: "1 Month",
+    platforms: "Brand Identity, Print, Packaging, Social Media",
+    services: [
+      "Brand Identity",
+      "Logo Design",
+      "Monogram Design",
+      "Brand Kit",
+      "Visual Guidelines",
+      "Packaging Design"
+    ],
+    results: [
+      { metric: "100%", label: "Custom Monogram Craftsmanship" },
+      { metric: "Heritage", label: "Luxury Brand Positioning" },
+      { metric: "Complete", label: "Brand Kit & Guidelines Delivered" }
+    ],
+    gallery: [
+      { type: "image", category: "Brand Identity", src: "/projects/bellario-bespoke/1.png", caption: "Brand Kit Cover — Bellario Bespoke", aspectRatio: "1/1" },
+      { type: "image", category: "Brand Identity", src: "/projects/bellario-bespoke/2.png", caption: "Primary Monogram with Bespoke Wordmark", aspectRatio: "1/1" },
+      { type: "image", category: "Brand Identity", src: "/projects/bellario-bespoke/3.png", caption: "Monogram Embossed on Fabric Texture", aspectRatio: "1/1" },
+      { type: "image", category: "Brand Identity", src: "/projects/bellario-bespoke/4.png", caption: "Monogram Philosophy — Needle & Thread Passing Through The Eye", aspectRatio: "1/1" },
+      { type: "image", category: "Brand Identity", src: "/projects/bellario-bespoke/5.png", caption: "Artisanal Tailoring Needle Icon Mark", aspectRatio: "1/1" },
+      { type: "image", category: "Brand Identity", src: "/projects/bellario-bespoke/6.png", caption: "Clean Monogram Presentation on Warm Parchment", aspectRatio: "1/1" },
+      { type: "image", category: "Brand Identity", src: "/projects/bellario-bespoke/7.png", caption: "Color Palette: Deep Maroon (#632425) & Walnut Beige (#D2C1AF)", aspectRatio: "1/1" }
+    ],
+    nextProjectSlug: "knduct"
+  },
+  {
+    id: "knduct",
+    name: "Knduct",
+    slug: "knduct",
+    aspectRatio: "4/5",
+    logo: "/logos/knduct.png",
+    industry: "Events & Ticketing Platform",
+    category: "Homegrown Venture",
+    isHomegrown: true,
+    year: "2025",
+    color: "#18181B",
+    image: "/projects/knduct/meetknduct.png",
+    summary: "Proprietary live events discovery and ticketing ecosystem — concert marketing, 3D nightlife visuals, and packed auditoriums built in-house by YENOH.",
+    challenge: "Regional event discovery lacked a modern, high-energy cultural hub. Event-goers relied on fragmented social feeds, while concert organizers struggled with ticketing friction and generic promotional assets.",
+    solution: "We conceptualized, built, and launched Knduct from scratch as YENOH's homegrown venture — engineering the ticketing portal, crafting cinematic 3D nightlife campaign visuals, and executing high-conversion concert marketing campaigns including Bir Singh Live.",
+    testimonial: {
+      quote: "Built from the ground up as a YENOH venture. Knduct proves our ability to turn live culture, music, and ticketing into high-converting digital products that pack venues.",
+      author: "YENOH Ventures — Homegrown Brand"
+    },
+    deliverables: [
+      "Homegrown Event & Ticketing Platform",
+      "Bir Singh Live Concert Campaign Strategy",
+      "Cinematic 3D Nightlife Renders & Creatives",
+      "Digital Ad Funnels & Ticket Launch Assets",
+      "Full Brand & Product Direction"
+    ],
+    duration: "Ongoing",
+    platforms: "Web, Instagram, Meta Ads, Outdoor Media",
+    services: [
+      "Homegrown Venture",
+      "Event Marketing",
+      "Concert Campaign",
+      "3D Graphic Design",
+      "Poster Design",
+      "Social Media Creatives",
+      "Ticketing Funnels"
+    ],
+    results: [
+      { metric: "Sold Out", label: "Bir Singh Live Concert" },
+      { metric: "18+", label: "High-Impact Creatives Delivered" },
+      { metric: "Proprietary", label: "In-House Ticketing Venture" }
+    ],
+    gallery: [
+      { type: "image", category: "Graphics", src: "/projects/knduct/meetknduct.png", caption: "Meet Knduct — Discover & Book Events Around You", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/birsingh-concert.png", caption: "Bir Singh Live in Amritsar — Official Concert Poster", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/birsingh-soon.png", caption: "Bir Singh Live — Tickets Live Soon Announcement", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/BIRSINGH916[1].png", caption: "Bir Singh Live — Full Screen Mobile Story Creative", aspectRatio: "9/16" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/jagmag-party.png", caption: "Make Plans. Not Excuses — 3D City Nightlife Render", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/13.png", caption: "Still Got No Plans? Find Something. Book It. Go.", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/tickets.png", caption: "Knduct Passes & Ticket Booking Creative", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/knduct-nightlife.png", caption: "After-Hours Club & Social Experiences", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/somethingisabouttohappn.png", caption: "Something Is About To Happen — Teaser Campaign", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/14.png", caption: "Event Experience Campaign 01", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/15.png", caption: "Event Experience Campaign 02", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/16.png", caption: "Event Experience Campaign 03", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/17.png", caption: "Event Experience Campaign 04", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/18.png", caption: "Event Experience Campaign 05", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/19.png", caption: "Event Experience Campaign 06", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/ki-kari-jana-tu.png", caption: "Cultural Live Event Poster", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/done-ho-gya.png", caption: "Event Activation Post", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/knduct/less-jagmag-party.png", caption: "Nightlife Party Visual Creative", aspectRatio: "4/5" }
+    ],
+    nextProjectSlug: "pigeon"
+  },
+  {
+    id: "pigeon",
+    name: "Pigeon",
+    slug: "pigeon",
+    aspectRatio: "4/5",
+    logo: "/logos/pigeon.png",
+    industry: "Logistics & On-Demand Delivery",
+    category: "Homegrown Venture",
+    isHomegrown: true,
+    year: "2025",
+    color: "#00593B",
+    image: "/projects/pigeon/45/16.png",
+    summary: "Proprietary on-demand intra-city delivery and luggage transit app — brand identity, app store launch, and growth campaigns built in-house by YENOH.",
+    challenge: "Intra-city package sending was unreliable, and travellers navigating airports and stations faced unnecessary exhaustion hauling heavy luggage across town.",
+    solution: "We created and built Pigeon as YENOH's homegrown logistics venture — designing the brand personality ('From Here. To There. Done.', 'Too Much To Carry? We've Got It.'), launching multi-format acquisition ad campaigns, and driving App Store / Google Play downloads.",
+    testimonial: {
+      quote: "Conceived and scaled in-house by YENOH. Pigeon proves our methodology of identifying consumer pain points and turning them into viable, high-growth venture products.",
+      author: "YENOH Ventures — Homegrown Brand"
+    },
+    deliverables: [
+      "Homegrown Logistics App Brand Architecture",
+      "Multi-Format Performance Ad Funnels (4:5 & 9:16)",
+      "Baggage Assistance Campaign Creative Strategy",
+      "App Store & Google Play User Acquisition Assets",
+      "Complete Brand Kit & Social Presence"
+    ],
+    duration: "2 Months",
+    platforms: "App Store, Google Play, Instagram, Meta Ads",
+    services: [
+      "Homegrown Venture",
+      "App Marketing",
+      "Campaign Creatives",
+      "Performance Ads",
+      "Social Media Strategy",
+      "Growth Marketing"
+    ],
+    results: [
+      { metric: "11+", label: "Multi-Format Creatives Delivered" },
+      { metric: "2x", label: "App Install Conversion Rate" },
+      { metric: "Proprietary", label: "In-House Logistics Venture" }
+    ],
+    gallery: [
+      { type: "image", category: "Graphics", src: "/projects/pigeon/45/16.png", caption: "From Here. To There. Done. — Send Anything Across The City", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/45/17.png", caption: "Express Parcel Transit & Doorstep Pickup", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/45/18.png", caption: "Care, Speed & Secure Package Handling", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/45/21.png", caption: "Instant Delivery Booking Flow", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/45/22.png", caption: "Hyper-Local Courier Network", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/916/1.png", caption: "Too Much To Carry? We've Got It. — Heavy Luggage Transit", aspectRatio: "9/16" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/916/2.png", caption: "Airport & Station Baggage Pickup Story", aspectRatio: "9/16" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/916/3.png", caption: "Send Anything Across Town With Pigeon", aspectRatio: "9/16" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/916/4.png", caption: "Fast, Reliable City Couriers App Story", aspectRatio: "9/16" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/916/5.png", caption: "Effortless Booking Story Creative", aspectRatio: "9/16" },
+      { type: "image", category: "Graphics", src: "/projects/pigeon/916/6.png", caption: "Download Pigeon On App Store & Google Play", aspectRatio: "9/16" }
+    ],
+    nextProjectSlug: "the-originals"
+  },
+  {
+    id: "the-originals",
+    name: "The Originals Clothing",
+    slug: "the-originals",
+    aspectRatio: "4/5",
+    logo: "/logos/the-originals.png",
+    industry: "Luxury Fashion & Retail",
+    category: "Retail Brand",
+    year: "2025",
+    color: "#1C1917",
+    image: "/projects/the-originals/35.png",
+    summary: "Editorial product photography, social campaign creatives, and brand elevation for a premium apparel and luxury accessories boutique.",
+    challenge: "The Originals needed to showcase their curated designer collection, bespoke formal shirts, and luxury leather accessories (Michael Kors, Ralph Lauren, Hugo Boss) with sleek aesthetics to drive in-store footfall.",
+    solution: "We crafted an editorial retail campaign highlighting craftsmanship, textured in-store styling, and minimalist typography ('Bold Character', 'More Than Just A Wallet') designed to turn casual scrollers into in-store buyers.",
+    testimonial: {
+      quote: "The visual presentation YENOH brought to The Originals Clothing transformed how our collection looks online. The clean, high-end photography drove direct walk-ins looking specifically for items featured in our posts.",
+      author: "Founder, The Originals Clothing"
+    },
+    deliverables: [
+      "Editorial Retail & Product Photography",
+      "Luxury Leather Goods Social Showcase",
+      "Apparel Collection Campaign Series",
+      "In-Store Footfall Activation Assets"
+    ],
+    duration: "Ongoing",
+    platforms: "Instagram, Social Media, In-Store",
+    services: [
+      "Fashion Photography",
+      "Social Media Creatives",
+      "Product Showcase",
+      "Retail Branding",
+      "Campaign Design"
+    ],
+    results: [
+      { metric: "15+", label: "Editorial Brand Creatives" },
+      { metric: "35%", label: "Increase In Store Product Queries" },
+      { metric: "Premium", label: "Luxury Store Curation" }
+    ],
+    gallery: [
+      { type: "image", category: "Graphics", src: "/projects/the-originals/35.png", caption: "The Originals Clothing — Signature Formal Collection", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/9.png", caption: "More Than Just A Wallet — Luxury Leather Showcase", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/10.png", caption: "Bold Character — Michael Kors Designer Wallet", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/11.png", caption: "Curated Designer Leather Accessories 01", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/12.png", caption: "Curated Designer Leather Accessories 02", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/13.png", caption: "Curated Designer Leather Accessories 03", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/14.png", caption: "Curated Designer Leather Accessories 04", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/15.png", caption: "Curated Designer Leather Accessories 05", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/16.png", caption: "Curated Designer Leather Accessories 06", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/32.png", caption: "In-Store Luxury Apparel Curation 01", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/33.png", caption: "In-Store Luxury Apparel Curation 02", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/36.png", caption: "Premium Button-Down Apparel Feature 01", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/38.png", caption: "Premium Button-Down Apparel Feature 02", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/39.png", caption: "Premium Button-Down Apparel Feature 03", aspectRatio: "4/5" },
+      { type: "image", category: "Graphics", src: "/projects/the-originals/40.png", caption: "Premium Button-Down Apparel Feature 04", aspectRatio: "4/5" }
+    ],
     nextProjectSlug: "punjab-immigration"
   }
 ];

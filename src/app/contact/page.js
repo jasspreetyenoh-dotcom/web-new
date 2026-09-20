@@ -7,6 +7,7 @@ import HighlightText from "@/components/HighlightText";
 import IntroLoader from "@/components/IntroLoader";
 import fullLogo from "@/app/full logo.png";
 import ScrollCrayonLine from "@/components/ScrollCrayonLine";
+import { VscChevronDown } from "react-icons/vsc";
 
 // ─── Contact Data ─────────────────────────────────────────────────────────────
 const SOCIALS = [
@@ -43,6 +44,8 @@ export default function ContactPage() {
     projectTypes: [], budget: "", message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const formRef = useRef(null);
 
   const toggleType = (t) =>
@@ -56,9 +59,29 @@ export default function ContactPage() {
   const scrollToForm = () =>
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form)
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSubmitted(true);
+      } else {
+        setErrorMsg(data.error || "Failed to submit. Please try again.");
+      }
+    } catch (err) {
+      console.error(err);
+      setErrorMsg("Network error. Please try again or reach out to grow@yenoh.in directly.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -201,7 +224,14 @@ export default function ContactPage() {
                 <ContactInfo />
 
                 {/* ── RIGHT: Form ── */}
-                <ContactForm form={form} setForm={setForm} toggleType={toggleType} onSubmit={handleSubmit} />
+                <ContactForm 
+                  form={form} 
+                  setForm={setForm} 
+                  toggleType={toggleType} 
+                  onSubmit={handleSubmit} 
+                  submitting={submitting}
+                  errorMsg={errorMsg}
+                />
 
               </div>
             </motion.div>
@@ -706,7 +736,7 @@ function SocialRow({ social }) {
 }
 
 // ─── Contact Form ──────────────────────────────────────────────────────────────
-function ContactForm({ form, setForm, toggleType, onSubmit }) {
+function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: 0.2 });
 
@@ -727,9 +757,25 @@ function ContactForm({ form, setForm, toggleType, onSubmit }) {
         {/* Subtle left-rule line like lined paper */}
         <div className="contact-notebook-line" style={{ position: "absolute", top: 0, left: 56, bottom: 0, width: 1.5, background: "rgba(246,192,0,0.35)", pointerEvents: "none" }} />
 
-        <h3 className="contact-form-title" style={{ fontFamily: "var(--font-headings)", fontWeight: 900, fontSize: "clamp(22px, 2.5vw, 32px)", textTransform: "uppercase", letterSpacing: "-0.02em", marginBottom: 40, paddingLeft: 24 }}>
+        <h3 className="contact-form-title" style={{ fontFamily: "var(--font-headings)", fontWeight: 900, fontSize: "clamp(22px, 2.5vw, 32px)", textTransform: "uppercase", letterSpacing: "-0.02em", marginBottom: 32, paddingLeft: 24 }}>
           Tell us about<br />your project
         </h3>
+
+        {errorMsg && (
+          <div style={{
+            margin: "0 0 28px 24px",
+            padding: "14px 20px",
+            borderRadius: "14px",
+            background: "#FEE2E2",
+            border: "2px solid #DC2626",
+            color: "#991B1B",
+            fontFamily: "var(--font-headings)",
+            fontWeight: 800,
+            fontSize: "13.5px"
+          }}>
+            ⚠️ {errorMsg}
+          </div>
+        )}
 
         <form className="contact-form-body" onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 36, paddingLeft: 24 }}>
           {/* Row 1 */}
@@ -782,7 +828,7 @@ function ContactForm({ form, setForm, toggleType, onSubmit }) {
           </div>
 
           {/* Submit */}
-          <SubmitBtn />
+          <SubmitBtn submitting={submitting} />
         </form>
       </div>
     </motion.div>
@@ -844,68 +890,171 @@ function TypeChip({ label, selected, onClick }) {
 
 function BudgetDropdown({ value, onChange }) {
   const [open, setOpen] = useState(false);
-  const [hov, setHov] = useState(null);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const ref = useRef(null);
+  const listRef = useRef(null);
+
+  const activeBudgets = BUDGETS.filter(b => b.value !== "");
+  const selected = activeBudgets.find(b => b.value === value);
 
   useEffect(() => {
-    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
+    const handler = (e) => { 
+      if (ref.current && !ref.current.contains(e.target)) {
+        setOpen(false);
+        setHighlightedIndex(-1);
+      }
+    };
+    if (open) {
+      document.addEventListener("mousedown", handler);
+      document.addEventListener("touchstart", handler);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
+  }, [open]);
 
-  const selected = BUDGETS.find(b => b.value === value);
+  // Auto-scroll highlighted option into view
+  useEffect(() => {
+    if (open && highlightedIndex >= 0 && listRef.current) {
+      const items = listRef.current.querySelectorAll("[role='option']");
+      if (items[highlightedIndex]) {
+        items[highlightedIndex].scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    }
+  }, [open, highlightedIndex]);
+
+  const handleKeyDown = (e) => {
+    if (!open) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setOpen(true);
+        const cur = activeBudgets.findIndex(b => b.value === value);
+        setHighlightedIndex(cur >= 0 ? cur : 0);
+      }
+      return;
+    }
+
+    switch (e.key) {
+      case "ArrowDown":
+        e.preventDefault();
+        setHighlightedIndex(prev => (prev < activeBudgets.length - 1 ? prev + 1 : 0));
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        setHighlightedIndex(prev => (prev > 0 ? prev - 1 : activeBudgets.length - 1));
+        break;
+      case "Home":
+        e.preventDefault();
+        setHighlightedIndex(0);
+        break;
+      case "End":
+        e.preventDefault();
+        setHighlightedIndex(activeBudgets.length - 1);
+        break;
+      case "Enter":
+      case " ":
+        e.preventDefault();
+        if (highlightedIndex >= 0 && highlightedIndex < activeBudgets.length) {
+          onChange(activeBudgets[highlightedIndex].value);
+          setOpen(false);
+          setHighlightedIndex(-1);
+        }
+        break;
+      case "Escape":
+      case "Tab":
+        setOpen(false);
+        setHighlightedIndex(-1);
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
-    <div ref={ref} style={{ position: "relative" }}>
+    <div ref={ref} onKeyDown={handleKeyDown} style={{ position: "relative" }}>
       <FieldLabel>Budget Range</FieldLabel>
       {/* Trigger */}
-      <button type="button" onClick={() => setOpen(!open)}
+      <button 
+        type="button" 
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!open) {
+            const cur = activeBudgets.findIndex(b => b.value === value);
+            setHighlightedIndex(cur >= 0 ? cur : 0);
+          }
+          setOpen(!open);
+        }}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         style={{
           marginTop: 14, width: "100%", padding: "16px 20px", fontFamily: "var(--font-body)", fontSize: 16,
           color: selected?.value ? "var(--ink)" : "var(--ink-45)",
-          background: "rgba(255,255,255,0.8)", border: `2px solid ${open ? "var(--yellow)" : "var(--line-color)"}`,
-          borderRadius: 16, outline: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center",
-          transition: "border-color 0.25s, box-shadow 0.25s",
-          boxShadow: open ? "0 0 0 4px rgba(246,192,0,0.15)" : "none",
+          background: "#FFFFFF", 
+          border: `1.5px solid ${open ? "var(--ink)" : "rgba(15, 23, 42, 0.14)"}`,
+          borderRadius: 14, outline: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center",
+          transition: "border-color 0.2s, box-shadow 0.2s",
+          boxShadow: open ? "0 0 0 4px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(0,0,0,0.04)" : "0 1px 3px rgba(0,0,0,0.03)",
           textAlign: "left",
         }}>
-        <span>{selected?.value ? selected.label : "Select your budget…"}</span>
-        <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}
-          style={{ fontSize: 18, lineHeight: 1, color: "var(--ink-45)" }}>
-          ↓
-        </motion.span>
+        <span style={{ fontWeight: selected?.value ? 600 : 400 }}>{selected?.value ? selected.label : "Select your budget…"}</span>
+        <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}
+          style={{ display: "flex", alignItems: "center", color: "var(--ink-45)", opacity: 0.7 }}>
+          <VscChevronDown size={18} />
+        </motion.div>
       </button>
 
       {/* Dropdown panel */}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.97 }}
+            ref={listRef}
+            role="listbox"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             style={{
-              position: "absolute", top: "calc(100% + 8px)", left: 0, right: 0, zIndex: 50,
-              background: "#FFFDF7", border: "2px solid var(--line-color)", borderRadius: 18,
-              boxShadow: "0 12px 40px rgba(0,0,0,0.12)", overflow: "hidden",
+              position: "absolute", top: "calc(100% + 8px)", left: 0, right: 0, zIndex: 60,
+              background: "#FFFFFF", border: "1.5px solid rgba(15, 23, 42, 0.12)", borderRadius: 14,
+              boxShadow: "0 20px 45px -10px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(0,0,0,0.05)", 
+              overflow: "hidden", padding: "6px"
             }}>
-            {BUDGETS.filter(b => b.value !== "").map((b, i) => (
-              <button key={b.value} type="button"
-                onMouseEnter={() => setHov(b.value)} onMouseLeave={() => setHov(null)}
-                onClick={() => { onChange(b.value); setOpen(false); }}
-                style={{
-                  display: "block", width: "100%", textAlign: "left",
-                  padding: "15px 22px", fontFamily: "var(--font-body)", fontSize: 16,
-                  background: hov === b.value ? "var(--yellow-soft)" : value === b.value ? "rgba(246,192,0,0.12)" : "transparent",
-                  color: "var(--ink)", border: "none",
-                  borderTop: i > 0 ? "1px solid var(--line-color)" : "none",
-                  cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between",
-                  transition: "background 0.15s",
-                }}>
-                {b.label}
-                {value === b.value && <span style={{ color: "var(--yellow)", fontWeight: 700 }}>✓</span>}
-              </button>
-            ))}
+            {activeBudgets.map((b, i) => {
+              const isSelected = value === b.value;
+              const isHighlighted = i === highlightedIndex;
+
+              return (
+                <button 
+                  key={b.value} 
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseEnter={() => setHighlightedIndex(i)}
+                  onClick={(e) => { 
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onChange(b.value); 
+                    setOpen(false); 
+                    setHighlightedIndex(-1);
+                  }}
+                  style={{
+                    display: "flex", width: "100%", textAlign: "left",
+                    padding: "13px 18px", fontFamily: "var(--font-headings)", fontSize: "14.5px",
+                    fontWeight: isSelected ? 800 : 600,
+                    borderRadius: "10px",
+                    background: isSelected ? "rgba(15, 23, 42, 0.06)" : isHighlighted ? "rgba(15, 23, 42, 0.03)" : "transparent",
+                    color: "var(--ink)", border: "none",
+                    cursor: "pointer", alignItems: "center", justifyContent: "space-between",
+                    transition: "background 0.12s ease",
+                    outline: "none"
+                  }}>
+                  <span>{b.label}</span>
+                  {isSelected && <span style={{ color: "var(--ink)", fontWeight: 900, fontSize: "15px" }}>✓</span>}
+                </button>
+              );
+            })}
           </motion.div>
         )}
       </AnimatePresence>
@@ -913,14 +1062,27 @@ function BudgetDropdown({ value, onChange }) {
   );
 }
 
-function SubmitBtn() {
+function SubmitBtn({ submitting }) {
   return (
-    <button className="btn contact-submit-btn" type="submit" style={{ alignSelf: "flex-start", padding: "18px 48px", fontSize: "17px", cursor: "pointer" }}>
-      Send Message
-      <svg viewBox="0 0 40 20" style={{ width: 32, height: 16, marginLeft: 4 }}>
-        <path d="M2 10 C 14 10, 26 10, 34 10" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M28 5 L36 10 L28 15" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      </svg>
+    <button 
+      className="btn contact-submit-btn" 
+      type="submit" 
+      disabled={submitting}
+      style={{ 
+        alignSelf: "flex-start", 
+        padding: "18px 48px", 
+        fontSize: "17px", 
+        cursor: submitting ? "not-allowed" : "pointer",
+        opacity: submitting ? 0.75 : 1 
+      }}
+    >
+      {submitting ? "Sending..." : "Send Message"}
+      {!submitting && (
+        <svg viewBox="0 0 40 20" style={{ width: 32, height: 16, marginLeft: 4 }}>
+          <path d="M2 10 C 14 10, 26 10, 34 10" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M28 5 L36 10 L28 15" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </svg>
+      )}
     </button>
   );
 }

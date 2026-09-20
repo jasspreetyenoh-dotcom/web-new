@@ -1,5 +1,5 @@
 "use client";
-import { VscPlayCircle, VscLocation, VscSearch, VscLock, VscDeviceCameraVideo, VscLibrary } from "react-icons/vsc";
+import { VscPlayCircle, VscLocation, VscSearch, VscLock, VscDeviceCameraVideo, VscLibrary, VscChevronLeft, VscChevronRight, VscClose, VscZoomIn, VscArrowRight } from "react-icons/vsc";
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -746,6 +746,777 @@ const VideoProductionShowcase = () => {
   );
 };
 
+// Graphics Designing Showcase with Category Filtering, Smooth Horizontal Scroll, Lightbox & Zero-Crop Containers
+const GraphicsShowcase = () => {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedGraphic, setSelectedGraphic] = useState(null);
+  const scrollContainerRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const categories = [
+    "All",
+    "Campaign Posters",
+    "Brand Identity & Launch",
+    "Social & Marketing",
+    "Festive & Cultural"
+  ];
+
+  const graphicsItems = [
+    // Campaign Posters
+    {
+      title: "Bir Singh Live in Amritsar",
+      client: "Knduct",
+      category: "Campaign Posters",
+      src: getCloudinaryUrl("/projects/knduct/birsingh-concert.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "Concert Poster",
+      accent: "#F6C000",
+    },
+    {
+      title: "Meet Knduct — Discover & Book",
+      client: "Knduct",
+      category: "Campaign Posters",
+      src: getCloudinaryUrl("/projects/knduct/meetknduct.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "Brand Launch",
+      accent: "#8B5CF6",
+    },
+    {
+      title: "Make Plans. Not Excuses.",
+      client: "Knduct",
+      category: "Campaign Posters",
+      src: getCloudinaryUrl("/projects/knduct/jagmag-party.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "3D Nightlife Visual",
+      accent: "#EC4899",
+    },
+    {
+      title: "Tickets Live Soon — Bir Singh",
+      client: "Knduct",
+      category: "Campaign Posters",
+      src: getCloudinaryUrl("/projects/knduct/birsingh-soon.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "Event Teaser",
+      accent: "#F6C000",
+    },
+    {
+      title: "Something Is About To Happen",
+      client: "Knduct",
+      category: "Campaign Posters",
+      src: getCloudinaryUrl("/projects/knduct/somethingisabouttohappn.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "Teaser Poster",
+      accent: "#3B82F6",
+    },
+    {
+      title: "Passes & Ticket Booking",
+      client: "Knduct",
+      category: "Campaign Posters",
+      src: getCloudinaryUrl("/projects/knduct/tickets.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "Ticket Design",
+      accent: "#10B981",
+    },
+    // Brand Identity & Launch
+    {
+      title: "Official Brand Launch Creative",
+      client: "Dolma Aunti Momos",
+      category: "Brand Identity & Launch",
+      src: getCloudinaryUrl("/projects/dolma-aunti-momos/dolmapost.png"),
+      aspectRatio: "4/5",
+      slug: "dolma-aunti-momos",
+      tag: "Viral Launch Poster",
+      accent: "#EF4444",
+    },
+    {
+      title: "One City. Two Addresses.",
+      client: "Punjab Immigration",
+      category: "Brand Identity & Launch",
+      src: getCloudinaryUrl("/projects/punjab-immigration/onecity-branch.jpg"),
+      aspectRatio: "4/5",
+      slug: "punjab-immigration",
+      tag: "Branch Expansion",
+      accent: "#F6C000",
+    },
+    {
+      title: "The Originals Signature Formal",
+      client: "The Originals",
+      category: "Brand Identity & Launch",
+      src: getCloudinaryUrl("/projects/the-originals/35.png"),
+      aspectRatio: "4/5",
+      slug: "the-originals",
+      tag: "Lookbook Poster",
+      accent: "#10B981",
+    },
+    {
+      title: "Bespoke Monogram Philosophy",
+      client: "Bellario Bespoke",
+      category: "Brand Identity & Launch",
+      src: getCloudinaryUrl("/projects/bellario-bespoke/4.png"),
+      aspectRatio: "1/1",
+      slug: "bellario-bespoke",
+      tag: "Identity Concept",
+      accent: "#632425",
+    },
+    {
+      title: "Artisanal Tailoring Needle Mark",
+      client: "Bellario Bespoke",
+      category: "Brand Identity & Launch",
+      src: getCloudinaryUrl("/projects/bellario-bespoke/5.png"),
+      aspectRatio: "1/1",
+      slug: "bellario-bespoke",
+      tag: "Luxury Iconography",
+      accent: "#D2C1AF",
+    },
+    {
+      title: "Chaat King Signature Poster",
+      client: "Chaat King India",
+      category: "Brand Identity & Launch",
+      src: getCloudinaryUrl("/projects/chaat-king-india/post1.jpg"),
+      aspectRatio: "4/5",
+      slug: "chaat-king-india",
+      tag: "Franchise Branding",
+      accent: "#F97316",
+    },
+    // Social & Marketing
+    {
+      title: "Study, Work & PR Visa Banners",
+      client: "Punjab Immigration",
+      category: "Social & Marketing",
+      src: getCloudinaryUrl("/projects/punjab-immigration/Study Visa  Visiter Visa  Work Visa  PR (1).png"),
+      aspectRatio: "4/5",
+      slug: "punjab-immigration",
+      tag: "Conversion Ads",
+      accent: "#0D6EFD",
+    },
+    {
+      title: "From Here. To There. Done.",
+      client: "Pigeon",
+      category: "Social & Marketing",
+      src: getCloudinaryUrl("/projects/pigeon/45/16.png"),
+      aspectRatio: "4/5",
+      slug: "pigeon",
+      tag: "App Campaign Poster",
+      accent: "#2563EB",
+    },
+    {
+      title: "Express Parcel Transit & Pickup",
+      client: "Pigeon",
+      category: "Social & Marketing",
+      src: getCloudinaryUrl("/projects/pigeon/45/17.png"),
+      aspectRatio: "4/5",
+      slug: "pigeon",
+      tag: "Logistics Flyer",
+      accent: "#3B82F6",
+    },
+    {
+      title: "More Than Just A Wallet",
+      client: "The Originals",
+      category: "Social & Marketing",
+      src: getCloudinaryUrl("/projects/the-originals/9.png"),
+      aspectRatio: "4/5",
+      slug: "the-originals",
+      tag: "Product Feature",
+      accent: "#F59E0B",
+    },
+    {
+      title: "Bold Character Designer Wallet",
+      client: "The Originals",
+      category: "Social & Marketing",
+      src: getCloudinaryUrl("/projects/the-originals/10.png"),
+      aspectRatio: "4/5",
+      slug: "the-originals",
+      tag: "Product Feature",
+      accent: "#6B7280",
+    },
+    {
+      title: "Too Much To Carry? We've Got It.",
+      client: "Pigeon",
+      category: "Social & Marketing",
+      src: getCloudinaryUrl("/projects/pigeon/916/1.png"),
+      aspectRatio: "9/16",
+      slug: "pigeon",
+      tag: "Mobile Story Ad",
+      accent: "#3B82F6",
+    },
+    {
+      title: "Bir Singh Live Full Screen Story",
+      client: "Knduct",
+      category: "Social & Marketing",
+      src: getCloudinaryUrl("/projects/knduct/BIRSINGH916[1].png"),
+      aspectRatio: "9/16",
+      slug: "knduct",
+      tag: "Vertical Story Ad",
+      accent: "#F6C000",
+    },
+    // Festive & Cultural
+    {
+      title: "Auspicious Janmashtami Campaign",
+      client: "Punjab Immigration",
+      category: "Festive & Cultural",
+      src: getCloudinaryUrl("/projects/punjab-immigration/janmashtami.jpg"),
+      aspectRatio: "4/5",
+      slug: "punjab-immigration",
+      tag: "Festive Campaign",
+      accent: "#F59E0B",
+    },
+    {
+      title: "Prakash Purab Brand Post",
+      client: "Punjab Immigration",
+      category: "Festive & Cultural",
+      src: getCloudinaryUrl("/projects/punjab-immigration/shriguru-prakash-purab.jpg"),
+      aspectRatio: "4/5",
+      slug: "punjab-immigration",
+      tag: "Cultural Tribute",
+      accent: "#EAB308",
+    },
+    {
+      title: "Ki Kari Jana Tu Event Creative",
+      client: "Knduct",
+      category: "Festive & Cultural",
+      src: getCloudinaryUrl("/projects/knduct/ki-kari-jana-tu.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "Live Concert Post",
+      accent: "#EC4899",
+    },
+    {
+      title: "Done Ho Gya Event Activation",
+      client: "Knduct",
+      category: "Festive & Cultural",
+      src: getCloudinaryUrl("/projects/knduct/done-ho-gya.png"),
+      aspectRatio: "4/5",
+      slug: "knduct",
+      tag: "Youth Event Post",
+      accent: "#8B5CF6",
+    }
+  ];
+
+  const filteredItems = selectedCategory === "All"
+    ? graphicsItems
+    : graphicsItems.filter((item) => item.category === selectedCategory);
+
+  const checkScrollButtons = () => {
+    if (scrollContainerRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
+      setCanScrollLeft(scrollLeft > 10);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+    }
+  };
+
+  useEffect(() => {
+    checkScrollButtons();
+    const el = scrollContainerRef.current;
+    if (el) {
+      el.addEventListener("scroll", checkScrollButtons);
+      window.addEventListener("resize", checkScrollButtons);
+      return () => {
+        el.removeEventListener("scroll", checkScrollButtons);
+        window.removeEventListener("resize", checkScrollButtons);
+      };
+    }
+  }, [filteredItems]);
+
+  const handleScroll = (direction) => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = direction === "left" ? -340 : 340;
+      scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setSelectedGraphic(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px", width: "100%", position: "relative" }}>
+      {/* Category Tabs & Carousel Navigation Header */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "14px", width: "100%" }}>
+        {/* Category Pills */}
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+          {categories.map((cat) => {
+            const count = cat === "All" ? graphicsItems.length : graphicsItems.filter(g => g.category === cat).length;
+            const isSelected = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                style={{
+                  background: isSelected ? "var(--ink)" : "var(--paper)",
+                  color: isSelected ? "var(--yellow)" : "var(--ink)",
+                  border: "2px solid var(--ink)",
+                  padding: "6px 14px",
+                  borderRadius: "100px",
+                  fontSize: "12.5px",
+                  fontFamily: "var(--font-headings)",
+                  fontWeight: 900,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  boxShadow: isSelected ? "3px 3px 0 var(--ink)" : "2px 2px 0 var(--ink)",
+                  transition: "all 0.2s ease"
+                }}
+              >
+                {cat}
+                <span
+                  style={{
+                    background: isSelected ? "var(--yellow)" : "rgba(0,0,0,0.08)",
+                    color: isSelected ? "var(--ink)" : "var(--ink)",
+                    fontSize: "10px",
+                    fontWeight: 900,
+                    padding: "1px 6px",
+                    borderRadius: "10px"
+                  }}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Carousel Prev/Next Arrow Buttons */}
+        <div style={{ display: "flex", gap: "8px", alignItems: "center", marginLeft: "auto" }}>
+          <button
+            onClick={() => handleScroll("left")}
+            disabled={!canScrollLeft}
+            aria-label="Scroll left"
+            style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "50%",
+              background: canScrollLeft ? "var(--paper)" : "rgba(0,0,0,0.05)",
+              color: canScrollLeft ? "var(--ink)" : "var(--ink-30)",
+              border: "2px solid var(--ink)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: canScrollLeft ? "pointer" : "not-allowed",
+              boxShadow: canScrollLeft ? "2px 2px 0 var(--ink)" : "none",
+              transition: "all 0.15s ease",
+              opacity: canScrollLeft ? 1 : 0.4
+            }}
+          >
+            <VscChevronLeft size={20} />
+          </button>
+          <button
+            onClick={() => handleScroll("right")}
+            disabled={!canScrollRight}
+            aria-label="Scroll right"
+            style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "50%",
+              background: canScrollRight ? "var(--yellow)" : "rgba(0,0,0,0.05)",
+              color: "var(--ink)",
+              border: "2px solid var(--ink)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: canScrollRight ? "pointer" : "not-allowed",
+              boxShadow: canScrollRight ? "2px 2px 0 var(--ink)" : "none",
+              transition: "all 0.15s ease",
+              opacity: canScrollRight ? 1 : 0.4
+            }}
+          >
+            <VscChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+
+      {/* Horizontal Scrolling Track (Rule 6 compliant: custom aspect-ratio containers, zero cropping) */}
+      <div
+        ref={scrollContainerRef}
+        className="graphics-scroll-track"
+        style={{
+          display: "flex",
+          gap: "20px",
+          overflowX: "auto",
+          scrollSnapType: "x mandatory",
+          padding: "10px 4px 24px 4px",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+          WebkitOverflowScrolling: "touch"
+        }}
+      >
+        <style>{`
+          .graphics-scroll-track::-webkit-scrollbar { display: none; }
+          .graphic-card-hover:hover .graphic-zoom-overlay { opacity: 1 !important; }
+        `}</style>
+
+        {filteredItems.map((item, idx) => {
+          const cardWidth = item.aspectRatio === "9/16" ? "220px" : "280px";
+          return (
+            <motion.div
+              key={`${item.slug}-${idx}`}
+              className="graphic-card-hover"
+              whileHover={{ y: -6, scale: 1.015 }}
+              transition={{ type: "spring", stiffness: 220, damping: 25 }}
+              style={{
+                flex: `0 0 ${cardWidth}`,
+                width: cardWidth,
+                scrollSnapAlign: "start",
+                borderRadius: "20px",
+                border: "2.5px solid var(--ink)",
+                background: "#0F172A",
+                boxShadow: "4px 6px 0 var(--ink)",
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                position: "relative",
+                cursor: "pointer"
+              }}
+              onClick={() => setSelectedGraphic(item)}
+            >
+              {/* Card Header Bar */}
+              <div
+                style={{
+                  padding: "10px 14px",
+                  background: "#1E293B",
+                  borderBottom: "2px solid #334155",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                  flexShrink: 0
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "10px",
+                    fontFamily: "var(--font-headings)",
+                    fontWeight: 900,
+                    textTransform: "uppercase",
+                    color: "var(--ink)",
+                    background: item.accent || "var(--yellow)",
+                    padding: "3px 8px",
+                    borderRadius: "100px",
+                    letterSpacing: "0.5px"
+                  }}
+                >
+                  {item.tag}
+                </span>
+                <span
+                  style={{
+                    fontSize: "11px",
+                    color: "#94A3B8",
+                    fontWeight: 800,
+                    fontFamily: "var(--font-headings)",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap"
+                  }}
+                >
+                  {item.client}
+                </span>
+              </div>
+
+              {/* Exact Aspect-Ratio Visual Container (Zero Image Cropping) */}
+              <div
+                style={{
+                  width: "100%",
+                  aspectRatio: item.aspectRatio || "4/5",
+                  position: "relative",
+                  background: "#090D16",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden"
+                }}
+              >
+                <img
+                  src={item.src}
+                  alt={item.title}
+                  loading="lazy"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    display: "block"
+                  }}
+                />
+
+                {/* Hover Quick-Zoom Indicator Overlay */}
+                <div
+                  className="graphic-zoom-overlay"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: "rgba(0,0,0,0.55)",
+                    backdropFilter: "blur(2px)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    opacity: 0,
+                    transition: "opacity 0.25s ease",
+                    pointerEvents: "none"
+                  }}
+                >
+                  <div
+                    style={{
+                      background: "var(--yellow)",
+                      color: "var(--ink)",
+                      padding: "8px 14px",
+                      borderRadius: "100px",
+                      fontFamily: "var(--font-headings)",
+                      fontWeight: 900,
+                      fontSize: "12px",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      border: "2px solid var(--ink)",
+                      boxShadow: "2px 3px 0 var(--ink)"
+                    }}
+                  >
+                    <VscZoomIn size={14} /> Tap to Expand
+                  </div>
+                </div>
+              </div>
+
+              {/* Card Bottom Meta Bar */}
+              <div
+                style={{
+                  padding: "12px 14px",
+                  background: "var(--paper)",
+                  borderTop: "2px solid var(--ink)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                  flex: 1,
+                  justifyContent: "space-between"
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "var(--font-headings)",
+                    fontWeight: 900,
+                    fontSize: "13.5px",
+                    color: "var(--ink)",
+                    lineHeight: 1.25
+                  }}
+                >
+                  {item.title}
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingTop: "6px",
+                    borderTop: "1px solid rgba(0,0,0,0.08)"
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: "10.5px",
+                      fontWeight: 700,
+                      color: "var(--ink-60)",
+                      textTransform: "uppercase"
+                    }}
+                  >
+                    {item.aspectRatio} Format
+                  </span>
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.location.href = `/portfolio/${item.slug}`;
+                    }}
+                    style={{
+                      fontSize: "11px",
+                      fontFamily: "var(--font-headings)",
+                      fontWeight: 900,
+                      color: "var(--ink)",
+                      textDecoration: "underline",
+                      cursor: "pointer"
+                    }}
+                  >
+                    Case Study →
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Lightbox / Zoom Modal with Zero Cropping */}
+      <AnimatePresence>
+        {selectedGraphic && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedGraphic(null)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 9999,
+              background: "rgba(0, 0, 0, 0.88)",
+              backdropFilter: "blur(10px)",
+              WebkitBackdropFilter: "blur(10px)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "20px"
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                position: "relative",
+                maxWidth: "92vw",
+                maxHeight: "92vh",
+                background: "var(--paper)",
+                border: "3.5px solid var(--ink)",
+                borderRadius: "24px",
+                boxShadow: "0 25px 50px rgba(0,0,0,0.5), 6px 8px 0 var(--ink)",
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column"
+              }}
+            >
+              {/* Modal Top Header */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "14px 20px",
+                  background: "var(--paper)",
+                  borderBottom: "2px solid var(--ink)",
+                  gap: "16px"
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                  <span
+                    style={{
+                      background: selectedGraphic.accent || "var(--yellow)",
+                      color: "var(--ink)",
+                      padding: "4px 10px",
+                      borderRadius: "100px",
+                      fontSize: "11px",
+                      fontFamily: "var(--font-headings)",
+                      fontWeight: 900,
+                      textTransform: "uppercase"
+                    }}
+                  >
+                    {selectedGraphic.client}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-headings)",
+                      fontWeight: 900,
+                      fontSize: "15px",
+                      color: "var(--ink)",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap"
+                    }}
+                  >
+                    {selectedGraphic.title}
+                  </span>
+                </div>
+
+                <button
+                  onClick={() => setSelectedGraphic(null)}
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "50%",
+                    background: "var(--paper)",
+                    border: "2px solid var(--ink)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    boxShadow: "2px 2px 0 var(--ink)",
+                    flexShrink: 0
+                  }}
+                  aria-label="Close image preview"
+                >
+                  <VscClose size={20} />
+                </button>
+              </div>
+
+              {/* Modal Image Display (Strict Zero Cropping) */}
+              <div
+                style={{
+                  padding: "16px",
+                  background: "#0A0E17",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  maxHeight: "calc(92vh - 140px)",
+                  overflow: "hidden"
+                }}
+              >
+                <img
+                  src={selectedGraphic.src}
+                  alt={selectedGraphic.title}
+                  style={{
+                    maxWidth: "100%",
+                    maxHeight: "calc(92vh - 160px)",
+                    objectFit: "contain",
+                    borderRadius: "12px",
+                    display: "block"
+                  }}
+                />
+              </div>
+
+              {/* Modal Footer CTA */}
+              <div
+                style={{
+                  padding: "12px 20px",
+                  background: "var(--paper)",
+                  borderTop: "2px solid var(--ink)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  flexWrap: "wrap"
+                }}
+              >
+                <span style={{ fontSize: "12px", color: "var(--ink-70)", fontWeight: 700 }}>
+                  Crafted by YENOH Design Studio • {selectedGraphic.category}
+                </span>
+
+                <Link
+                  href={`/portfolio/${selectedGraphic.slug}`}
+                  className="btn-sm"
+                  style={{
+                    padding: "8px 18px",
+                    fontSize: "12px"
+                  }}
+                  onClick={() => setSelectedGraphic(null)}
+                >
+                  Explore {selectedGraphic.client} Case Study →
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 const serviceData = [
   {
     id: "01",
@@ -876,6 +1647,75 @@ const serviceData = [
   },
   {
     id: "06",
+    title: "Graphics Designing",
+    content: (
+      <div style={{ display: "flex", flexDirection: "column", gap: "28px", alignItems: "stretch", width: "100%" }}>
+        <div>
+          <div style={{ fontSize: "11px", fontFamily: "var(--font-headings)", fontWeight: 900, textTransform: "uppercase", color: "var(--ink)", background: "var(--yellow)", padding: "4px 14px", borderRadius: "100px", display: "inline-block", letterSpacing: "1.5px", marginBottom: "10px", border: "1.5px solid var(--ink)", boxShadow: "2px 2px 0 var(--ink)" }}>
+            Visual Craft & Editorial Direction
+          </div>
+          <h3 style={{ fontFamily: "var(--font-headings)", fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 900, textTransform: "uppercase", color: "var(--ink)", margin: "0 0 10px 0" }}>
+            Campaign Posters, Launch Creatives & Brand Graphics
+          </h3>
+          <p style={{ fontSize: "15px", color: "var(--ink-70)", maxWidth: "720px", lineHeight: 1.6, margin: 0 }}>
+            We design high-impact editorial posters, festive campaign creatives, 3D visual direction, and digital social media assets crafted to command attention across print, outdoor, and mobile feeds.
+          </p>
+        </div>
+
+        {/* The Graphics Showcase Carousel */}
+        <GraphicsShowcase />
+
+        {/* Feature Badges */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "4px" }}>
+          {[
+            "Campaign Posters",
+            "Event & Concert Graphics",
+            "Brand Launch Creatives",
+            "Festive & Occasion Posts",
+            "Meta & Google Ad Creatives",
+            "3D Visual Direction",
+            "Print & Outdoor Flexes",
+            "Social Media Carousels"
+          ].map((tag) => (
+            <span
+              key={tag}
+              style={{
+                padding: "8px 16px",
+                borderRadius: "100px",
+                border: "2px solid var(--ink)",
+                background: "var(--paper)",
+                color: "var(--ink)",
+                fontSize: "13px",
+                fontFamily: "var(--font-headings)",
+                fontWeight: 800,
+                boxShadow: "2.5px 2.5px 0 var(--ink)"
+              }}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {/* Direct Action Link */}
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center", marginTop: "4px" }}>
+          <Link
+            href="/portfolio"
+            className="btn-sm"
+          >
+            Explore All Brand Case Studies →
+          </Link>
+          <Link
+            href="/contact"
+            className="btn-sm btn-ghost"
+          >
+            Request Graphic Design Quote →
+          </Link>
+        </div>
+      </div>
+    )
+  },
+  {
+    id: "07",
     title: "SEO & Google Business",
     content: (
       <div className="gmb-section-card" style={{ background: "#FFFFFF", padding: "36px 32px", borderRadius: "28px", width: "100%", border: "3px solid var(--ink)", boxShadow: "8px 10px 0 var(--ink)", display: "flex", flexDirection: "column", gap: "28px" }}>
@@ -910,7 +1750,7 @@ const serviceData = [
     )
   },
   {
-    id: "07",
+    id: "08",
     title: "Political PR",
     content: (
       <div className="growth-section-card political-pr-section-card" style={{ background: "#FFFFFF", padding: "36px 32px", borderRadius: "28px", width: "100%", border: "3px solid var(--ink)", boxShadow: "8px 10px 0 var(--ink)", display: "flex", flexDirection: "column", gap: "28px" }}>
@@ -1047,7 +1887,7 @@ const serviceData = [
     )
   },
   {
-    id: "08",
+    id: "09",
     title: "AI Solutions",
     content: (
       <div style={{ background: "#FFFFFF", padding: "36px 32px", borderRadius: "28px", width: "100%", border: "3px solid var(--ink)", boxShadow: "8px 10px 0 var(--ink)", display: "flex", flexDirection: "column", gap: "28px" }}>
@@ -1065,7 +1905,7 @@ const serviceData = [
     )
   },
   {
-    id: "09",
+    id: "10",
     title: "Influencer PR & Hype",
     content: (
       <div style={{ background: "#FFFFFF", padding: "36px 32px", borderRadius: "28px", width: "100%", border: "3px solid var(--ink)", boxShadow: "8px 10px 0 var(--ink)", display: "flex", flexDirection: "column", gap: "28px" }}>

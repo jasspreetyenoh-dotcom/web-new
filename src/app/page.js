@@ -11,6 +11,7 @@ import ClientMarquee from "@/components/ClientMarquee";
 import About from "@/components/About";
 import Services from "@/components/Services";
 import FeaturedWork from "@/components/FeaturedWork";
+import HomegrownVentures from "@/components/HomegrownVentures";
 import Results from "@/components/Results";
 import Footer from "@/components/Footer";
 
@@ -51,6 +52,9 @@ export default function Home() {
 
           {/* 6. Featured Work */}
           <FeaturedWork />
+
+          {/* 6.5 Homegrown Ventures (Proprietary to YENOH) */}
+          <HomegrownVentures />
 
           {/* 7. Results Section */}
           <Results />

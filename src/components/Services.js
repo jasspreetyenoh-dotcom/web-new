@@ -18,9 +18,10 @@ export default function Services() {
   ];
 
   const gridServices = [
-    { num: "07", name: "Google Ads", desc: "Strategic search dominance, conversion tag monitoring, and ad copy execution aimed at capturing high search intent." },
-    { num: "08", name: "Meta Ads", desc: "Structured media buying models, lookalike optimization, and creative variations testing frameworks for scale." },
-    { num: "09", name: "Public Relations", desc: "Narrative strategy, national news placements, and high-impact media relation models to cement public authority." },
+    { num: "07", name: "Graphics Designing", desc: "Editorial campaign posters, social media creatives, print media, and visual marketing assets crafted to dominate attention." },
+    { num: "08", name: "Google Ads", desc: "Strategic search dominance, conversion tag monitoring, and ad copy execution aimed at capturing high search intent." },
+    { num: "09", name: "Meta Ads", desc: "Structured media buying models, lookalike optimization, and creative variations testing frameworks for scale." },
+    { num: "10", name: "Public Relations", desc: "Narrative strategy, national news placements, and high-impact media relation models to cement public authority." },
   ];
 
   const [showMore, setShowMore] = useState(false);

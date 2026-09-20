@@ -420,7 +420,6 @@ export default function TabbedGallery({ gallery = [] }) {
             flex: 0 0 72vw !important;
             width: 72vw !important;
             max-width: 260px !important;
-            aspect-ratio: 4/5 !important;
             margin: 0 !important;
             scroll-snap-align: center !important;
             border: 1.5px solid rgba(15,23,42,0.25) !important;
@@ -1046,11 +1045,11 @@ export default function TabbedGallery({ gallery = [] }) {
               <div style={{ display: "flex", alignItems: "center", gap: "12px", flexShrink: 0 }}>
                 {activeTab === "All" && allGraphics.length > 4 && !isMobile && (
                   <button
-                    onClick={() => setActiveTab("Graphics")}
+                    onClick={() => setActiveTab(allGraphics[0]?.category || "Graphics")}
                     className="btn-sm"
                     style={{ padding: "6px 16px", fontSize: "12px" }}
                   >
-                    View All ({allGraphics.length}) Posts →
+                    View All ({allGraphics.length}) {allGraphics[0]?.category === "Brand Identity" ? "Brand Items" : "Posts"} →
                   </button>
                 )}
               </div>
@@ -1079,10 +1078,14 @@ export default function TabbedGallery({ gallery = [] }) {
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   className="graphic-card"
                   style={{
-                    flex: isMobile ? "0 0 72vw" : "0 0 240px",
-                    width: isMobile ? "72vw" : "240px",
-                    maxWidth: isMobile ? "260px" : "none",
-                    minWidth: isMobile ? "0" : "220px",
+                    flex: isMobile 
+                      ? (item.aspectRatio === "9/16" ? "0 0 60vw" : item.aspectRatio === "1/1" ? "0 0 74vw" : "0 0 72vw") 
+                      : (item.aspectRatio === "9/16" ? "0 0 200px" : item.aspectRatio === "1/1" ? "0 0 250px" : "0 0 240px"),
+                    width: isMobile 
+                      ? (item.aspectRatio === "9/16" ? "60vw" : item.aspectRatio === "1/1" ? "74vw" : "72vw") 
+                      : (item.aspectRatio === "9/16" ? "200px" : item.aspectRatio === "1/1" ? "250px" : "240px"),
+                    maxWidth: isMobile ? (item.aspectRatio === "9/16" ? "220px" : "280px") : "none",
+                    minWidth: isMobile ? "0" : (item.aspectRatio === "9/16" ? "180px" : "220px"),
                     scrollSnapAlign: "center",
                     position: "relative",
                     aspectRatio: item.aspectRatio || "4/5",
@@ -1103,7 +1106,7 @@ export default function TabbedGallery({ gallery = [] }) {
                       left: 0,
                       width: "100%", 
                       height: "100%", 
-                      objectFit: "cover",
+                      objectFit: "contain",
                       display: "block" 
                     }} 
                   />

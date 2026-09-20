@@ -1,0 +1,50 @@
+[
+  {
+    "id": "web-dev",
+    "name": "Website Design & Development",
+    "category": "Digital Engineering",
+    "active": true
+  },
+  {
+    "id": "brand-id",
+    "name": "Brand Identity & Strategy",
+    "category": "Branding",
+    "active": true
+  },
+  {
+    "id": "graphic-design",
+    "name": "Graphics Designing & Visual Arts",
+    "category": "Branding",
+    "active": true
+  },
+  {
+    "id": "social-media",
+    "name": "Social Media Management",
+    "category": "Marketing",
+    "active": true
+  },
+  {
+    "id": "google-ads",
+    "name": "Google Ads & SEO Ranking",
+    "category": "Performance",
+    "active": true
+  },
+  {
+    "id": "meta-ads",
+    "name": "Meta Ads & Performance Marketing",
+    "category": "Performance",
+    "active": true
+  },
+  {
+    "id": "video-prod",
+    "name": "Video Production & Reels",
+    "category": "Content",
+    "active": true
+  },
+  {
+    "id": "web-apps",
+    "name": "Web Application & Software Systems",
+    "category": "Engineering",
+    "active": true
+  }
+]

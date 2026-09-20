@@ -3,9 +3,13 @@
 export default function ClientMarquee() {
   const clients = [
     "Punjab Immigration",
+    "Knduct",
     "Dolma Aunti Momos",
-    "Golden Hoof Travels",
+    "Pigeon",
+    "Bellario Bespoke",
     "Samarth Academy",
+    "The Originals",
+    "Golden Hoof Travels",
     "Chaat King India",
     "First Drive Amritsar",
     "BDS Blossoms",

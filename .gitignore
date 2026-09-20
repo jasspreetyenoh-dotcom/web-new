@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 public/projects/
+UPDATED DATA/
+src/components/Untitled*.txt
+data/inquiries.json
