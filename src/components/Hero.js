@@ -111,7 +111,7 @@ export default function Hero({ startTrigger }) {
           <div style={{ marginBottom: "40px", maxWidth: "550px" }}>
             {startTrigger && (
               <BlurText
-                text="Websites, Marketing, Content & Digital Experiences that create real business impact."
+                text="We make content worth watching, ads built for enquiries, and websites and apps that are easy to use."
                 delay={900}
                 animateBy="words"
                 direction="bottom"
@@ -125,7 +125,7 @@ export default function Hero({ startTrigger }) {
           <motion.div className="hero-actions" variants={itemVariants}>
             <Link href="/portfolio" className="btn btn-white">View Portfolio</Link>
             <Link href="/contact" className="hero-talk-btn">
-              Let's Talk
+              Let&apos;s Talk
               <svg viewBox="0 0 40 20">
                 <path d="M2 10 C 14 10, 26 10, 34 10" stroke="#1D1D1D" strokeWidth="2.2" strokeLinecap="round" />
                 <path d="M28 5 L36 10 L28 15" stroke="#1D1D1D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />

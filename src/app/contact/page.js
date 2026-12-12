@@ -11,11 +11,11 @@ import { VscChevronDown } from "react-icons/vsc";
 
 // ─── Contact Data ─────────────────────────────────────────────────────────────
 const SOCIALS = [
-  { label: "Instagram", handle: "@yenoh.studio", href: "#", iconKey: "instagram", brandColor: "#E1306C" },
-  { label: "Facebook",  handle: "Yenoh Studio",  href: "#", iconKey: "facebook",  brandColor: "#1877F2" },
-  { label: "YouTube",   handle: "Yenoh",         href: "#", iconKey: "youtube",   brandColor: "#FF0000" },
-  { label: "LinkedIn",  handle: "Yenoh Studio",  href: "#", iconKey: "linkedin",  brandColor: "#0A66C2" },
-];
+  { label: "Instagram", handle: "@yenoh.studio", href: process.env.NEXT_PUBLIC_YENOH_INSTAGRAM_URL, iconKey: "instagram", brandColor: "#E1306C" },
+  { label: "Facebook",  handle: "Yenoh Studio",  href: process.env.NEXT_PUBLIC_YENOH_FACEBOOK_URL, iconKey: "facebook",  brandColor: "#1877F2" },
+  { label: "YouTube",   handle: "Yenoh",         href: process.env.NEXT_PUBLIC_YENOH_YOUTUBE_URL, iconKey: "youtube",   brandColor: "#FF0000" },
+  { label: "LinkedIn",  handle: "Yenoh Studio",  href: process.env.NEXT_PUBLIC_YENOH_LINKEDIN_URL, iconKey: "linkedin",  brandColor: "#0A66C2" },
+].filter(({ href }) => /^https:\/\//i.test(href || ""));
 
 const PROJECT_TYPES = [
   "Website Design",
@@ -41,7 +41,7 @@ export default function ContactPage() {
   const [isIntroFinished, setIsIntroFinished] = useState(false);
   const [form, setForm] = useState({
     name: "", email: "", company: "", phone: "",
-    projectTypes: [], budget: "", message: "",
+    projectTypes: [], budget: "", message: "", website: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -61,6 +61,7 @@ export default function ContactPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setErrorMsg("");
 
@@ -71,7 +72,7 @@ export default function ContactPage() {
         body: JSON.stringify(form)
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setSubmitted(true);
       } else {
         setErrorMsg(data.error || "Failed to submit. Please try again.");
@@ -165,7 +166,7 @@ export default function ContactPage() {
             className="contact-cta-row"
             style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
             <button onClick={scrollToForm} className="btn" style={{ padding: "16px 40px", fontSize: "16px", cursor: "pointer" }}>
-              Let's Talk
+              Let&apos;s Talk
               <svg viewBox="0 0 40 20" style={{ width: 32, height: 16, marginLeft: 4 }}>
                 <path d="M2 10 C 14 10, 26 10, 34 10" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" />
                 <path d="M28 5 L36 10 L28 15" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -479,7 +480,7 @@ function ContactInfo() {
   const items = [
     { icon: CRAYON_ICONS.email,  label: "Email",  value: "grow@yenoh.in",         href: "mailto:grow@yenoh.in" },
     { icon: CRAYON_ICONS.phone,  label: "Phone",  value: "+91 79867 04293",        href: "tel:+917986704293" },
-    { icon: CRAYON_ICONS.studio, label: "Studio", value: "Amritsar, Punjab",       href: "#" },
+    { icon: CRAYON_ICONS.studio, label: "Studio", value: "Amritsar, Punjab",       href: null },
     { icon: CRAYON_ICONS.hours,  label: "Hours",  value: "Mon–Sat · 10 AM – 7 PM", href: null },
   ];
 
@@ -492,7 +493,7 @@ function ContactInfo() {
         <HighlightText delay={0.3}>a Conversation</HighlightText>
       </h2>
       <p className="contact-info-sub" style={{ fontSize: 17, color: "var(--ink-70)", lineHeight: 1.65, marginBottom: 44, maxWidth: 380 }}>
-        We&apos;re a small team that cares deeply. Drop us a line and you&apos;ll hear back within 24 hours.
+        We&apos;re a small team that cares deeply. Tell us what you&apos;re working on, or contact us directly.
       </p>
 
       {/* Contact cards list */}
@@ -506,7 +507,7 @@ function ContactInfo() {
       </div>
 
       {/* Social links */}
-      <div>
+      {SOCIALS.length > 0 && <div>
         <p style={{ fontFamily: "var(--font-headings)", fontWeight: 800, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.14em", color: "var(--ink-45)", marginBottom: 16 }}>Follow us on</p>
         <div className="contact-socials-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
           {SOCIALS.map((s, i) => (
@@ -518,7 +519,7 @@ function ContactInfo() {
             </motion.a>
           ))}
         </div>
-      </div>
+      </div>}
     </motion.div>
   );
 }
@@ -762,7 +763,7 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
         </h3>
 
         {errorMsg && (
-          <div style={{
+          <div role="alert" style={{
             margin: "0 0 28px 24px",
             padding: "14px 20px",
             borderRadius: "14px",
@@ -778,19 +779,20 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
         )}
 
         <form className="contact-form-body" onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 36, paddingLeft: 24 }}>
+          <div hidden aria-hidden="true"><label htmlFor="enquiry-website">Website</label><input id="enquiry-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} /></div>
           {/* Row 1 */}
           <div className="contact-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-            <FormInput label="Your Name" required type="text" value={form.name}
+            <FormInput id="enquiry-name" autoComplete="name" maxLength={120} label="Your Name" required type="text" value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Alex Johnson" />
-            <FormInput label="Email Address" required type="email" value={form.email}
+            <FormInput id="enquiry-email" autoComplete="email" maxLength={254} label="Email Address" required type="email" value={form.email}
               onChange={e => setForm({ ...form, email: e.target.value })} placeholder="alex@company.com" />
           </div>
 
           {/* Row 2 */}
           <div className="contact-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-            <FormInput label="Company / Brand" type="text" value={form.company}
+            <FormInput id="enquiry-company" autoComplete="organization" maxLength={160} label="Company / Brand" type="text" value={form.company}
               onChange={e => setForm({ ...form, company: e.target.value })} placeholder="Acme Inc. (optional)" />
-            <FormInput label="Phone Number" type="tel" value={form.phone}
+            <FormInput id="enquiry-phone" autoComplete="tel" maxLength={40} label="Phone Number" type="tel" value={form.phone}
               onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+91 98765 43210" />
           </div>
 
@@ -809,8 +811,8 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
 
           {/* Message */}
           <div>
-            <FieldLabel>Project Details</FieldLabel>
-            <textarea
+            <FieldLabel htmlFor="enquiry-message">Project Details</FieldLabel>
+            <textarea id="enquiry-message" name="message" maxLength={5000}
               value={form.message}
               onChange={e => setForm({ ...form, message: e.target.value })}
               required
@@ -837,23 +839,24 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
-function FieldLabel({ children }) {
+function FieldLabel({ children, htmlFor }) {
+  const Element = htmlFor ? "label" : "span";
   return (
-    <span style={{ fontFamily: "var(--font-headings)", fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--ink-45)", display: "block" }}>
+    <Element htmlFor={htmlFor} style={{ fontFamily: "var(--font-headings)", fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--ink-45)", display: "block" }}>
       {children}
-    </span>
+    </Element>
   );
 }
 
-function FormInput({ label, type, required, value, onChange, placeholder }) {
+function FormInput({ id, label, type, required, value, onChange, placeholder, autoComplete, maxLength }) {
   const [focused, setFocused] = useState(false);
   return (
     <div>
-      <label style={{ fontFamily: "var(--font-headings)", fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.12em", color: focused ? "var(--ink)" : "var(--ink-45)", display: "block", marginBottom: 10, transition: "color 0.2s" }}>
+      <label htmlFor={id} style={{ fontFamily: "var(--font-headings)", fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.12em", color: focused ? "var(--ink)" : "var(--ink-45)", display: "block", marginBottom: 10, transition: "color 0.2s" }}>
         {label}{required && <span style={{ color: "var(--yellow)", marginLeft: 3 }}>*</span>}
       </label>
       <input
-        type={type} required={required} value={value} onChange={onChange}
+        id={id} name={id} autoComplete={autoComplete} maxLength={maxLength} type={type} required={required} value={value} onChange={onChange}
         placeholder={placeholder}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         style={{
@@ -986,6 +989,7 @@ function BudgetDropdown({ value, onChange }) {
           }
           setOpen(!open);
         }}
+        aria-label={"Budget range: " + (selected?.value ? selected.label : "Not selected")}
         aria-haspopup="listbox"
         aria-expanded={open}
         style={{
@@ -1106,6 +1110,7 @@ function CTAButton({ children, primary, onClick, href }) {
 function SuccessState() {
   return (
     <motion.div
+      role="status"
       initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}
       style={{ maxWidth: 760, margin: "0 auto", textAlign: "center", padding: "80px 40px" }}>
       <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
@@ -1116,7 +1121,7 @@ function SuccessState() {
         <HighlightText delay={0.4}>Message Sent!</HighlightText>
       </h2>
       <p style={{ fontSize: "clamp(18px, 2vw, 24px)", color: "var(--ink-70)", lineHeight: 1.6, marginBottom: 48 }}>
-        Thanks for reaching out. We&apos;ll review your project and be in touch within <strong>24 hours</strong>.
+        Thanks for reaching out. Your enquiry has been sent to the YENOH team.
       </p>
       <Link href="/" className="btn-sm" style={{ padding: "12px 28px", fontSize: "14px" }}>
         Back to Home ←

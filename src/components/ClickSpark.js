@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { MotionConfig, useReducedMotion } from "framer-motion";
 
 export default function ClickSpark({
   sparkColor = "#F6C000", // Mustard yellow by default
@@ -10,10 +11,12 @@ export default function ClickSpark({
   duration = 380,         // Slightly longer duration for extra glide
   children
 }) {
+  const reduceMotion = useReducedMotion();
   const canvasRef = useRef(null);
   const particlesRef = useRef([]);
 
   useEffect(() => {
+    if (reduceMotion) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -96,12 +99,14 @@ export default function ClickSpark({
       window.removeEventListener("mousedown", handleClick);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [sparkColor, sparkSize, sparkRadius, sparkCount, duration]);
+  }, [sparkColor, sparkSize, sparkRadius, sparkCount, duration, reduceMotion]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
       {children}
       <canvas
+        aria-hidden="true"
         ref={canvasRef}
         style={{
           position: "fixed",
@@ -111,5 +116,6 @@ export default function ClickSpark({
         }}
       />
     </div>
+    </MotionConfig>
   );
 }

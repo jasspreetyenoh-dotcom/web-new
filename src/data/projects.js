@@ -369,7 +369,12 @@ const RAW_PROJECTS = [
     year: "2025",
     color: "#14b8a6",
     image: "/projects/dsidein/PCVIEW1.png",
-    summary: "Complete web application platform, enterprise UI/UX design, and brand identity kit for DSIDEIN Studio.",
+    cardImage: "/projects/dsidein/PCVIEW1.png",
+    summary: "A survey management platform with a companion Android pilot for teams collecting responses in the field.",
+    pilot: {
+      title: "Taking surveys into the field",
+      description: "The signed Android pilot gives field agents a simpler way to open assigned surveys, record responses, and sync submissions with DSIDEIN. The build was prepared for device testing, not a public launch.",
+    },
     challenge: "DSIDEIN Studio needed a sleek, highly persuasive web platform and brand presentation to showcase their interactive survey software suite and win enterprise pilot clients.",
     solution: "We designed a full brand identity kit and built an end-to-end interactive web platform with high-performance UI/UX design optimized for desktop and mobile devices.",
     testimonial: {
@@ -381,7 +386,8 @@ const RAW_PROJECTS = [
       "Interactive Product Web Platform",
       "Enterprise UI/UX Design System",
       "Frontend Web Application Build",
-      "Interactive Product Showcase"
+      "Interactive Product Showcase",
+      "Signed Android Field Pilot"
     ],
     duration: "3 Months",
     platforms: "Web, Mobile",

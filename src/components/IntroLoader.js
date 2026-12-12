@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import fullLogo from "@/app/full logo.png";
 
 export default function IntroLoader({
@@ -13,15 +13,16 @@ export default function IntroLoader({
   durationMs = 1150
 }) {
   const [isVisible, setIsVisible] = useState(true);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onComplete) onComplete();
       setIsVisible(false);
-    }, durationMs);
+    }, reduceMotion ? 0 : durationMs);
 
     return () => clearTimeout(timer);
-  }, [onComplete, durationMs]);
+  }, [onComplete, durationMs, reduceMotion]);
 
 
   const smoothEase = [0.65, 0, 0.35, 1];
@@ -189,7 +190,7 @@ export default function IntroLoader({
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          className="intro-loader"
+          className="intro-loader" aria-hidden="true"
           initial={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.98, y: -10 }}
           transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
@@ -251,15 +252,6 @@ export default function IntroLoader({
             style={{ marginTop: "20px" }}
           >
             <img src={fullLogo.src} alt="YENOH" style={{ height: "38px", width: "auto" }} />
-          </motion.div>
-
-          <motion.div 
-            className="intro-mobile-msg"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.5 }}
-          >
-            BEST VIEWED ON DESKTOP
           </motion.div>
         </motion.div>
       )}

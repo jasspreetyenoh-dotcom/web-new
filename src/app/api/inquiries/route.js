@@ -3,8 +3,11 @@ import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
 import { isAuthorized } from "@/utils/adminAuth";
+import { INQUIRY_FALLBACK, inquiryMode, parseInquiry, sendInquiryEmail } from "@/utils/inquiries.mjs";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+export const runtime = "nodejs";
+
+const DATA_DIR = process.env.YENOH_INQUIRY_DATA_DIR || path.join(process.cwd(), "data");
 const INQUIRIES_FILE = path.join(DATA_DIR, "inquiries.json");
 
 function ensureDirectoryExists() {
@@ -52,56 +55,36 @@ export async function GET() {
 
 // POST /api/inquiries - Submit a new client inquiry (Public)
 export async function POST(request) {
+  let body;
   try {
-    const body = await request.json();
-    const { name, email, company, phone, projectTypes, budget, message } = body;
-
-    if (!name || !name.trim()) {
-      return NextResponse.json(
-        { success: false, error: "Your name is required." },
-        { status: 400 }
-      );
+    const payload = await request.text();
+    if (payload.length > 16000) {
+      return NextResponse.json({ success: false, error: "Your enquiry is too long." }, { status: 413 });
     }
-
-    if (!email || !email.trim()) {
-      return NextResponse.json(
-        { success: false, error: "A valid email address is required." },
-        { status: 400 }
-      );
-    }
-
-    const newInquiry = {
-      id: `inq_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      company: (company || "").trim(),
-      phone: (phone || "").trim(),
-      projectTypes: Array.isArray(projectTypes) ? projectTypes : [],
-      budget: (budget || "").trim(),
-      message: (message || "").trim(),
-      status: "new", // "new" | "contacted" | "in_discussion" | "closed"
-      createdAt: new Date().toISOString()
-    };
-
-    const existing = readInquiries();
-    const updated = [newInquiry, ...existing];
-    writeInquiries(updated);
-
-    return NextResponse.json(
-      { 
-        success: true, 
-        id: newInquiry.id, 
-        message: "Your inquiry has been successfully received. We'll be in touch within 24 hours!" 
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    console.error("Error saving inquiry:", error);
-    return NextResponse.json(
-      { success: false, error: "An unexpected error occurred while saving your inquiry." },
-      { status: 500 }
-    );
+    body = JSON.parse(payload);
+  } catch {
+    return NextResponse.json({ success: false, error: "Please fill in the enquiry form." }, { status: 400 });
   }
+  if (typeof body?.website === "string" && body.website.trim()) {
+    return NextResponse.json({ success: true }, { status: 201 });
+  }
+  const { error, value: inquiry } = parseInquiry(body);
+  if (error) return NextResponse.json({ success: false, error }, { status: 400 });
+  if (inquiryMode(process.env) === "email") {
+    const delivery = await sendInquiryEmail(inquiry);
+    if (!delivery.ok) {
+      console.error("Enquiry delivery unavailable:", delivery.reason);
+      return NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
+    }
+  } else {
+    try {
+      writeInquiries([inquiry, ...readInquiries()]);
+    } catch {
+      console.error("Enquiry storage unavailable.");
+      return NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
+    }
+  }
+  return NextResponse.json({ success: true, id: inquiry.id }, { status: 201 });
 }
 
 // PATCH /api/inquiries - Update inquiry status (Admin Only)
