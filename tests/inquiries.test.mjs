@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { inquiryMode, parseInquiry, sendInquiryEmail } from "../src/utils/inquiries.mjs";
+import { callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail } from "../src/utils/inquiries.mjs";
 
 const sample = { name: " Demo Name ", email: "Demo@example.com", company: "Example", projectTypes: ["Website Design", "Website Design"], message: "Pilot project" };
 
@@ -23,14 +23,14 @@ test("production uses email on Vercel and file requires an explicit durable dire
   assert.equal(inquiryMode({ NODE_ENV: "development" }), "file");
 });
 
-test("routes only to grow@yenoh.in and uses the validated email as reply-to", async () => {
+test("routes to the default recipients and uses the validated email as reply-to", async () => {
   const { value } = parseInquiry(sample);
   const sent = await sendInquiryEmail(value, {
     env: { RESEND_API_KEY: "fixture", YENOH_INQUIRY_FROM: "YENOH <sender@yenoh.in>" },
     send: async (url, request) => {
       assert.equal(url, "https://api.resend.com/emails");
       const input = JSON.parse(request.body);
-      assert.deepEqual(input.to, ["grow@yenoh.in"]);
+      assert.deepEqual(input.to, ["grow@yenoh.in", "workasjaspreet@gmail.com"]);
       assert.equal(input.reply_to, "demo@example.com");
       assert.equal(input.from, "YENOH <sender@yenoh.in>");
       assert.equal(input.html, undefined);
@@ -46,4 +46,18 @@ test("missing configuration or provider failure never reports success", async ()
   assert.deepEqual(await sendInquiryEmail(value, { env: {}, send: () => assert.fail() }), { ok: false, reason: "not_configured" });
   for (const reply of [new Response(null, { status: 500 }), Response.json({})]) assert.equal((await sendInquiryEmail(value, { env: { RESEND_API_KEY: "fixture" }, send: async () => reply })).ok, false);
   assert.equal((await sendInquiryEmail(value, { env: { RESEND_API_KEY: "fixture" }, send: async () => { throw Error("offline"); } })).ok, false);
+});
+
+test("ENQUIRY_EMAILS is a comma-separated list, invalid entries dropped", () => {
+  assert.deepEqual(enquiryRecipients({ ENQUIRY_EMAILS: " grow@yenoh.in, A@x.com ,bad, a@x.com" }), ["grow@yenoh.in", "a@x.com"]);
+  assert.deepEqual(enquiryRecipients({}), ["grow@yenoh.in", "workasjaspreet@gmail.com"]);
+});
+
+test("sheet calls send the secret and only report success on ok", async () => {
+  const env = { ENQUIRY_SHEET_WEBHOOK_URL: "https://script.google.com/macros/s/x/exec", ENQUIRY_SHEET_SECRET: "s" };
+  assert.equal((await callSheet("list", {}, { env: {}, send: () => assert.fail() })).ok, false);
+  assert.equal((await callSheet("list", {}, { env: { ...env, ENQUIRY_SHEET_WEBHOOK_URL: "https://evil.example/x" }, send: () => assert.fail() })).ok, false);
+  const ok = await callSheet("list", {}, { env, send: async (url, req) => { assert.equal(JSON.parse(req.body).secret, "s"); return Response.json({ ok: true, inquiries: [] }); } });
+  assert.equal(ok.ok, true);
+  assert.equal((await callSheet("list", {}, { env, send: async () => Response.json({ ok: false, error: "bad" }) })).ok, false);
 });

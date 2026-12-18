@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
 import { isAuthorized } from "@/utils/adminAuth";
-import { INQUIRY_FALLBACK, inquiryMode, parseInquiry, sendInquiryEmail } from "@/utils/inquiries.mjs";
+import { INQUIRY_FALLBACK, callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sheetConfigured } from "@/utils/inquiries.mjs";
 
 export const runtime = "nodejs";
 
@@ -43,6 +43,14 @@ export async function GET() {
       return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
     }
 
+    if (sheetConfigured()) {
+      const result = await callSheet("list");
+      if (!result.ok) {
+        console.error("Enquiry sheet unavailable:", result.reason);
+        return NextResponse.json({ success: false, error: "Couldn't load enquiries from the Google Sheet." }, { status: 502 });
+      }
+      return NextResponse.json({ success: true, inquiries: result.data.inquiries || [] });
+    }
     const inquiries = readInquiries();
     return NextResponse.json({ success: true, inquiries });
   } catch (error) {
@@ -70,7 +78,19 @@ export async function POST(request) {
   }
   const { error, value: inquiry } = parseInquiry(body);
   if (error) return NextResponse.json({ success: false, error }, { status: 400 });
-  if (inquiryMode(process.env) === "email") {
+  const resendReady = Boolean(process.env.RESEND_API_KEY?.trim());
+  if (sheetConfigured()) {
+    // The Google Sheet stores the enquiry (the admin page reads it) and, unless Resend is set up, emails it.
+    const [sheet, email] = await Promise.all([
+      callSheet("add", { inquiry, recipients: enquiryRecipients(), sendEmail: !resendReady }),
+      resendReady ? sendInquiryEmail(inquiry) : Promise.resolve({ ok: false, reason: "not_configured" }),
+    ]);
+    if (!sheet.ok) console.error("Enquiry sheet unavailable:", sheet.reason);
+    if (resendReady && !email.ok) console.error("Enquiry email unavailable:", email.reason);
+    if (!sheet.ok && !email.ok) {
+      return NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
+    }
+  } else if (inquiryMode(process.env) === "email") {
     const delivery = await sendInquiryEmail(inquiry);
     if (!delivery.ok) {
       console.error("Enquiry delivery unavailable:", delivery.reason);
@@ -103,6 +123,14 @@ export async function PATCH(request) {
         { success: false, error: "Inquiry ID is required." },
         { status: 400 }
       );
+    }
+
+    if (sheetConfigured()) {
+      const result = await callSheet("update", { id, status });
+      if (!result.ok) {
+        return NextResponse.json({ success: false, error: "Couldn't update the Google Sheet." }, { status: 502 });
+      }
+      return NextResponse.json({ success: true, inquiry: result.data.inquiry });
     }
 
     const inquiries = readInquiries();
@@ -145,6 +173,14 @@ export async function DELETE(request) {
         { success: false, error: "Inquiry ID is required." },
         { status: 400 }
       );
+    }
+
+    if (sheetConfigured()) {
+      const result = await callSheet("delete", { id });
+      if (!result.ok) {
+        return NextResponse.json({ success: false, error: "Couldn't update the Google Sheet." }, { status: 502 });
+      }
+      return NextResponse.json({ success: true, message: "Inquiry removed." });
     }
 
     const inquiries = readInquiries();
