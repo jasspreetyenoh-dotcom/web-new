@@ -72,6 +72,7 @@ export default function AdminPage() {
   const [inquiryStatusFilter, setInquiryStatusFilter] = useState("all");
   const [selectedInquiry, setSelectedInquiry] = useState(null);
   const [loadingInquiries, setLoadingInquiries] = useState(false);
+  const [inquiriesError, setInquiriesError] = useState("");
 
   // Projects State
   const [projects, setProjects] = useState([]);
@@ -175,12 +176,14 @@ export default function AdminPage() {
   // Inquiries Handlers
   const fetchInquiries = async () => {
     setLoadingInquiries(true);
+    setInquiriesError("");
     try {
       const res = await fetch("/api/inquiries");
       const data = await res.json();
-      if (data.success) setInquiries(data.inquiries);
-    } catch (err) {
-      console.error(err);
+      if (!res.ok || !data.success) throw new Error();
+      setInquiries(data.inquiries);
+    } catch {
+      setInquiriesError("Could not load enquiries. Choose Refresh to try again.");
     } finally {
       setLoadingInquiries(false);
     }
@@ -952,6 +955,8 @@ export default function AdminPage() {
               <div style={{ padding: "40px", textAlign: "center", background: "#FFFFFF", borderRadius: "16px", border: "1px solid #E2E8F0" }}>
                 Loading inquiries...
               </div>
+            ) : inquiriesError ? (
+              <p role="alert">{inquiriesError}</p>
             ) : filteredInquiries.length === 0 ? (
               <div style={{
                 padding: "60px 24px",

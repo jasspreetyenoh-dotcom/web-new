@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail } from "../src/utils/inquiries.mjs";
+import { notificationsEnabled, callSheet, enquiryRecipients, parseInquiry, sendInquiryEmail } from "../src/utils/inquiries.mjs";
 
 const sample = { name: " Demo Name ", email: "Demo@example.com", company: "Example", projectTypes: ["Website Design", "Website Design"], message: "Pilot project" };
 
@@ -16,12 +16,6 @@ test("validates field types, size, message and a single email address", () => {
   for (const body of [null, [], { ...sample, email: "invalid" }, { ...sample, email: "some@example.com\nother@example.com" }, { ...sample, message: " " }, { ...sample, phone: [] }, { ...sample, name: "x".repeat(121) }, { ...sample, projectTypes: [2] }]) assert.equal(typeof parseInquiry(body).error, "string");
 });
 
-test("production uses email on Vercel and file requires an explicit durable directory elsewhere", () => {
-  assert.equal(inquiryMode({ VERCEL: "1", YENOH_INQUIRY_MODE: "file", YENOH_INQUIRY_DATA_DIR: "/var/data" }), "email");
-  assert.equal(inquiryMode({ NODE_ENV: "production" }), "email");
-  assert.equal(inquiryMode({ NODE_ENV: "production", YENOH_INQUIRY_MODE: "file", YENOH_INQUIRY_DATA_DIR: "/var/data" }), "file");
-  assert.equal(inquiryMode({ NODE_ENV: "development" }), "file");
-});
 
 test("routes to the default recipients and uses the validated email as reply-to", async () => {
   const { value } = parseInquiry(sample);
@@ -60,4 +54,11 @@ test("sheet calls send the secret and only report success on ok", async () => {
   const ok = await callSheet("list", {}, { env, send: async (url, req) => { assert.equal(JSON.parse(req.body).secret, "s"); return Response.json({ ok: true, inquiries: [] }); } });
   assert.equal(ok.ok, true);
   assert.equal((await callSheet("list", {}, { env, send: async () => Response.json({ ok: false, error: "bad" }) })).ok, false);
+});
+
+test("notifications require explicit opt-in and explicit valid recipient list", () => {
+  assert.equal(notificationsEnabled({YENOH_INQUIRY_NOTIFY:"1"}),false);
+  assert.equal(notificationsEnabled({YENOH_INQUIRY_NOTIFY:"1",ENQUIRY_EMAILS:"bad"}),false);
+  assert.equal(notificationsEnabled({ENQUIRY_EMAILS:"grow@yenoh.in"}),false);
+  assert.equal(notificationsEnabled({YENOH_INQUIRY_NOTIFY:"1",ENQUIRY_EMAILS:"grow@yenoh.in"}),true);
 });
