@@ -11,10 +11,10 @@ import { VscChevronDown } from "react-icons/vsc";
 
 // ─── Contact Data ─────────────────────────────────────────────────────────────
 const SOCIALS = [
-  { label: "Instagram", handle: "@yenoh.studio", href: process.env.NEXT_PUBLIC_YENOH_INSTAGRAM_URL, iconKey: "instagram", brandColor: "#E1306C" },
+  { label: "Instagram", handle: "@yenoh.inn", href: process.env.NEXT_PUBLIC_YENOH_INSTAGRAM_URL || "https://www.instagram.com/yenoh.inn/", iconKey: "instagram", brandColor: "#E1306C" },
   { label: "Facebook",  handle: "Yenoh Studio",  href: process.env.NEXT_PUBLIC_YENOH_FACEBOOK_URL, iconKey: "facebook",  brandColor: "#1877F2" },
   { label: "YouTube",   handle: "Yenoh",         href: process.env.NEXT_PUBLIC_YENOH_YOUTUBE_URL, iconKey: "youtube",   brandColor: "#FF0000" },
-  { label: "LinkedIn",  handle: "Yenoh Studio",  href: process.env.NEXT_PUBLIC_YENOH_LINKEDIN_URL, iconKey: "linkedin",  brandColor: "#0A66C2" },
+  { label: "LinkedIn",  handle: "Yenoh Studio",  href: process.env.NEXT_PUBLIC_YENOH_LINKEDIN_URL || "https://in.linkedin.com/company/yenoh", iconKey: "linkedin",  brandColor: "#0A66C2" },
 ].filter(({ href }) => /^https:\/\//i.test(href || ""));
 
 const PROJECT_TYPES = [
@@ -72,7 +72,7 @@ export default function ContactPage() {
         body: JSON.stringify(form)
       });
       const data = await res.json();
-      if (res.ok && data.success) {
+      if (res.ok && data.success && data.id) {
         setSubmitted(true);
       } else {
         setErrorMsg(data.error || "Failed to submit. Please try again.");
@@ -762,22 +762,6 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
           Tell us about<br />your project
         </h3>
 
-        {errorMsg && (
-          <div role="alert" style={{
-            margin: "0 0 28px 24px",
-            padding: "14px 20px",
-            borderRadius: "14px",
-            background: "#FEE2E2",
-            border: "2px solid #DC2626",
-            color: "#991B1B",
-            fontFamily: "var(--font-headings)",
-            fontWeight: 800,
-            fontSize: "13.5px"
-          }}>
-            ⚠️ {errorMsg}
-          </div>
-        )}
-
         <form className="contact-form-body" onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 36, paddingLeft: 24 }}>
           <div hidden aria-hidden="true"><label htmlFor="enquiry-website">Website</label><input id="enquiry-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} /></div>
           {/* Row 1 */}
@@ -811,7 +795,7 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
 
           {/* Message */}
           <div>
-            <FieldLabel htmlFor="enquiry-message">Project Details</FieldLabel>
+            <FieldLabel htmlFor="enquiry-message">Project Details *</FieldLabel>
             <textarea id="enquiry-message" name="message" maxLength={5000}
               value={form.message}
               onChange={e => setForm({ ...form, message: e.target.value })}
@@ -830,6 +814,11 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
           </div>
 
           {/* Submit */}
+          {errorMsg && (
+            <div role="alert" style={{ color: "#991B1B", padding: 16, background: "#FEE2E2", borderRadius: 12 }}>
+              {errorMsg}
+            </div>
+          )}
           <SubmitBtn submitting={submitting} />
         </form>
       </div>
@@ -1108,9 +1097,13 @@ function CTAButton({ children, primary, onClick, href }) {
 
 // ─── Success State ─────────────────────────────────────────────────────────────
 function SuccessState() {
+  const confirmation = useRef(null);
+  useEffect(() => {
+    confirmation.current?.focus({ preventScroll: true });
+    confirmation.current?.scrollIntoView({ block: "center" });
+  }, []);
   return (
-    <motion.div
-      role="status"
+    <motion.div ref={confirmation} role="status" tabIndex={-1}
       initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}
       style={{ maxWidth: 760, margin: "0 auto", textAlign: "center", padding: "80px 40px" }}>
       <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}

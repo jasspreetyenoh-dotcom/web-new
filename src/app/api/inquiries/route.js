@@ -5,6 +5,8 @@ import path from "path";
 import { isAuthorized } from "@/utils/adminAuth";
 import { INQUIRY_FALLBACK, callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sheetConfigured } from "@/utils/inquiries.mjs";
 
+import { addInquiry, changeInquiry, hasBlobStorage, listInquiries } from "@/utils/inquiryStore";
+
 export const runtime = "nodejs";
 
 const DATA_DIR = process.env.YENOH_INQUIRY_DATA_DIR || path.join(process.cwd(), "data");
@@ -43,15 +45,20 @@ export async function GET() {
       return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
     }
 
+    const inquiries = hasBlobStorage() ? await listInquiries() : [];
     if (sheetConfigured()) {
       const result = await callSheet("list");
-      if (!result.ok) {
-        console.error("Enquiry sheet unavailable:", result.reason);
-        return NextResponse.json({ success: false, error: "Couldn't load enquiries from the Google Sheet." }, { status: 502 });
+      if (!result.ok && !inquiries.length) {
+        return NextResponse.json({ success: false, error: "Could not load enquiries." }, { status: 502 });
       }
-      return NextResponse.json({ success: true, inquiries: result.data.inquiries || [] });
+      const saved = new Set(inquiries.map(item => item.id));
+      for (const row of result.data?.inquiries || []) {
+        if (!saved.has(row.id)) inquiries.push(row);
+      }
+      inquiries.sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    } else if (!hasBlobStorage()) {
+      inquiries.push(...readInquiries());
     }
-    const inquiries = readInquiries();
     return NextResponse.json({ success: true, inquiries });
   } catch (error) {
     return NextResponse.json(
@@ -79,29 +86,30 @@ export async function POST(request) {
   const { error, value: inquiry } = parseInquiry(body);
   if (error) return NextResponse.json({ success: false, error }, { status: 400 });
   const resendReady = Boolean(process.env.RESEND_API_KEY?.trim());
-  if (sheetConfigured()) {
-    // The Google Sheet stores the enquiry (the admin page reads it) and, unless Resend is set up, emails it.
+  const sheetReady = sheetConfigured();
+  const unavailable = () => NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
+  if (sheetReady || hasBlobStorage() || inquiryMode(process.env) === "email") {
     const [sheet, email] = await Promise.all([
-      callSheet("add", { inquiry, recipients: enquiryRecipients(), sendEmail: !resendReady }),
-      resendReady ? sendInquiryEmail(inquiry) : Promise.resolve({ ok: false, reason: "not_configured" }),
+      sheetReady && callSheet("add", { inquiry, recipients: enquiryRecipients(), sendEmail: !resendReady }),
+      resendReady && sendInquiryEmail(inquiry),
     ]);
-    if (!sheet.ok) console.error("Enquiry sheet unavailable:", sheet.reason);
-    if (resendReady && !email.ok) console.error("Enquiry email unavailable:", email.reason);
-    if (!sheet.ok && !email.ok) {
-      return NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
-    }
-  } else if (inquiryMode(process.env) === "email") {
-    const delivery = await sendInquiryEmail(inquiry);
-    if (!delivery.ok) {
-      console.error("Enquiry delivery unavailable:", delivery.reason);
-      return NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
+    // Keep the Sheet authoritative when it accepts a lead. Otherwise store a
+    // separate private object so simultaneous submissions cannot overwrite it.
+    if (!sheet?.ok && hasBlobStorage()) {
+      try {
+        await addInquiry(inquiry);
+      } catch (error) {
+        console.error("Private enquiry storage unavailable", error.name);
+        if (!email?.ok) return unavailable();
+      }
+    } else if (!sheet?.ok && !email?.ok) {
+      return unavailable();
     }
   } else {
     try {
       writeInquiries([inquiry, ...readInquiries()]);
     } catch {
-      console.error("Enquiry storage unavailable.");
-      return NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
+      return unavailable();
     }
   }
   return NextResponse.json({ success: true, id: inquiry.id }, { status: 201 });
@@ -123,6 +131,15 @@ export async function PATCH(request) {
         { success: false, error: "Inquiry ID is required." },
         { status: 400 }
       );
+    }
+
+    if (!["new", "contacted", "in_discussion", "closed"].includes(status)) {
+      return NextResponse.json({ success: false, error: "Invalid status." }, { status: 400 });
+    }
+    if (hasBlobStorage() && typeof id === "string" && /^inq_[a-zA-Z0-9_-]+$/.test(id)) {
+      const inquiry = await changeInquiry(id, status);
+      if (inquiry) return NextResponse.json({ success: true, inquiry });
+      if (!sheetConfigured()) return NextResponse.json({ success: false, error: "Inquiry not found." }, { status: 404 });
     }
 
     if (sheetConfigured()) {
@@ -173,6 +190,12 @@ export async function DELETE(request) {
         { success: false, error: "Inquiry ID is required." },
         { status: 400 }
       );
+    }
+
+    if (hasBlobStorage() && typeof id === "string" && /^inq_[a-zA-Z0-9_-]+$/.test(id)) {
+      const inquiry = await changeInquiry(id, null);
+      if (inquiry) return NextResponse.json({ success: true, inquiry });
+      if (!sheetConfigured()) return NextResponse.json({ success: false, error: "Inquiry not found." }, { status: 404 });
     }
 
     if (sheetConfigured()) {
