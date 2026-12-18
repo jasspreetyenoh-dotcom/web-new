@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import GlobalDock from "@/components/GlobalDock";
 import ClickSpark from "@/components/ClickSpark";
+import { SITE_URL } from "@/lib/marketingMetadata";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,8 +11,9 @@ const inter = Inter({
 });
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "YENOH | We Build Brands That Grow",
-  description: "YENOH is an award-winning creative studio and digital growth partner. We design high-performance web systems, craft memorable brand identities, and scale digital experiences.",
+  description: "YENOH is a creative studio in Amritsar for content, advertising, websites and apps.",
 };
 
 export default function RootLayout({ children }) {

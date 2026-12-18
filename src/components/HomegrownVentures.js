@@ -17,9 +17,9 @@ export default function HomegrownVentures() {
       tagline: "Event Passes, Concerts & City Social Discovery",
       summary: "Modern event ticketing and social discovery infrastructure built in-house to discover, book, and attend live music concerts, club nights, and curated entertainment experiences.",
       stats: [
-        { label: "Active Users", value: "25K+" },
-        { label: "Sold-Out Shows", value: "42+" },
-        { label: "Pass Impressions", value: "1.8M+" }
+        { label: "Live Events", value: "Discover" },
+        { label: "Tickets", value: "Book" },
+        { label: "Mobile Passes", value: "Attend" }
       ],
       slug: "/portfolio/knduct",
       accent: "var(--yellow)",
@@ -42,9 +42,9 @@ export default function HomegrownVentures() {
       tagline: "Rapid Dispatch, Merchant App & Fleet Mobility",
       summary: "Last-mile courier logistics and fleet management platform powering same-day merchant deliveries, route tracking, and automated parcel distribution across urban clusters.",
       stats: [
-        { label: "Daily Parcels", value: "3.4K+" },
-        { label: "Dispatch Hubs", value: "8" },
-        { label: "Avg Delivery", value: "32 Mins" }
+        { label: "Merchant App", value: "Book" },
+        { label: "Fleet Tools", value: "Dispatch" },
+        { label: "Route Tracking", value: "Track" }
       ],
       slug: "/portfolio/pigeon",
       accent: "#10B981",

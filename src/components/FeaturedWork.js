@@ -1,12 +1,43 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import HighlightText from "./HighlightText";
 import ScrollCrayonLine from "./ScrollCrayonLine";
 import { ALL_PROJECTS } from "@/data/projects";
 import { getCloudinaryUrl } from "@/utils/cloudinary";
+
+function ViewportReel({ src, poster }) {
+  const videoRef = useRef(null);
+  const inView = useInView(videoRef, { amount: 0.4 });
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!inView || reduceMotion) {
+      video.pause();
+      return;
+    }
+    video.play().catch(() => {});
+    return () => video.pause();
+  }, [inView, reduceMotion]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+    />
+  );
+}
 
 export default function FeaturedWork() {
   const [hoveredIdx, setHoveredIdx] = useState(null);
@@ -242,7 +273,7 @@ export default function FeaturedWork() {
               {/* Image Visual Column - Floating Clean Tiles without overall container */}
               <Link
                 href={`/portfolio/${project.slug}`}
-                className="work-visual"
+                aria-label={`View ${project.client} case study`} className="work-visual"
                 style={{
                   cursor: "pointer",
                   display: "flex",
@@ -325,7 +356,7 @@ export default function FeaturedWork() {
 
                         {/* Right side of Grid: 9:16 Video Reel (28% Width - Full size, zero corner clipping) */}
                         <VerticalTile rotation="4deg" zIndex={3} aspectRatio="9/16" style={{ right: "2%", width: "28%" }}>
-                          <video src={`${featuredAssets["punjab-immigration"].reel}#t=0.1`} autoPlay loop muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                          <ViewportReel src={featuredAssets["punjab-immigration"].reel} poster={featuredAssets["punjab-immigration"].post} />
                         </VerticalTile>
                       </div>
                     </div>
@@ -335,7 +366,7 @@ export default function FeaturedWork() {
                     <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       {/* 1. Instagram Feed Grid Tile (Left - Uncropped exact ratio) */}
                       <VerticalTile rotation="-5deg" zIndex={1} aspectRatio="1242/2481" style={{ left: "3%" }}>
-                        <img src={featuredAssets["harman-sekhon"].feed} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+                        <img src={featuredAssets["harman-sekhon"].feed} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
                       </VerticalTile>
 
                       {/* 2. Campaign Graphic Card (Center - Uncropped exact ratio) */}
@@ -346,12 +377,12 @@ export default function FeaturedWork() {
                         zIndex={2}
                         style={{ position: "relative", background: "#FFF" }}
                       >
-                        <img src={featuredAssets["harman-sekhon"].graphic} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+                        <img src={featuredAssets["harman-sekhon"].graphic} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
                       </CustomFloatingTile>
 
                       {/* 3. 9:16 Video Reel Tile (Right) */}
                       <VerticalTile rotation="4deg" zIndex={3} style={{ right: "3%" }}>
-                        <video src={`${featuredAssets["harman-sekhon"].reel}#t=0.1`} autoPlay loop muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <ViewportReel src={featuredAssets["harman-sekhon"].reel} poster={featuredAssets["harman-sekhon"].graphic} />
                       </VerticalTile>
                     </div>
                   )}
@@ -360,17 +391,17 @@ export default function FeaturedWork() {
                     <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       {/* 1. Mobile App Portal Tile (Left - Uncropped exact screenshot ratio 1242:2457) */}
                       <VerticalTile rotation="-5deg" zIndex={1} aspectRatio="1242/2457" style={{ left: "3%" }}>
-                        <img src={featuredAssets["samarth-academy"].portal} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+                        <img src={featuredAssets["samarth-academy"].portal} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
                       </VerticalTile>
 
                       {/* 2. Laptop Browser PC Website View (Center Uncropped) */}
                       <PCTile width="68%" zIndex={2}>
-                        <img src={featuredAssets["samarth-academy"].website} style={{ width: "100%", aspectRatio: "1886/1079", objectFit: "contain", display: "block" }} />
+                        <img src={featuredAssets["samarth-academy"].website} alt="" loading="lazy" style={{ width: "100%", aspectRatio: "1886/1079", objectFit: "contain", display: "block" }} />
                       </PCTile>
 
                       {/* 3. 9:16 Video Reel Tile (Right) */}
                       <VerticalTile rotation="4deg" zIndex={3} style={{ right: "3%" }}>
-                        <video src={`${featuredAssets["samarth-academy"].reel}#t=0.1`} autoPlay loop muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <ViewportReel src={featuredAssets["samarth-academy"].reel} poster={featuredAssets["samarth-academy"].portal} />
                       </VerticalTile>
                     </div>
                   )}
@@ -385,7 +416,7 @@ export default function FeaturedWork() {
                         zIndex={1}
                         style={{ position: "absolute", left: "3%", filter: "opacity(0.95)" }}
                       >
-                        <img src={featuredAssets["yug-chintak"].ep3} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <img src={featuredAssets["yug-chintak"].ep3} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       </CustomFloatingTile>
 
                       {/* 2. Main Episode 1 Card (Center) */}
@@ -396,7 +427,7 @@ export default function FeaturedWork() {
                         zIndex={3}
                         style={{ position: "relative" }}
                       >
-                        <img src={featuredAssets["yug-chintak"].ep1} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <img src={featuredAssets["yug-chintak"].ep1} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.15)" }}>
                           <div style={{ width: "44px", height: "44px", borderRadius: "50%", background: "#FF0000", border: "2px solid #FFF", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(0,0,0,0.4)" }}>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="#FFF">
@@ -414,7 +445,7 @@ export default function FeaturedWork() {
                         zIndex={2}
                         style={{ position: "absolute", right: "3%", filter: "opacity(0.95)" }}
                       >
-                        <img src={featuredAssets["yug-chintak"].ep2} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <img src={featuredAssets["yug-chintak"].ep2} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                       </CustomFloatingTile>
                     </div>
                   )}
@@ -423,17 +454,17 @@ export default function FeaturedWork() {
                     <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       {/* 1. Brand Post Graphic Tile (Left - Customized container with actual 1122:1402 / 4:5 image ratio) */}
                       <VerticalTile rotation="-5deg" zIndex={1} aspectRatio="1122/1402" style={{ left: "3%" }}>
-                        <img src={featuredAssets["dolma-aunti-momos"].post} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+                        <img src={featuredAssets["dolma-aunti-momos"].post} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
                       </VerticalTile>
 
                       {/* 2. Laptop Browser PC Website View (Center Uncropped) */}
                       <PCTile width="68%" zIndex={2}>
-                        <img src={featuredAssets["dolma-aunti-momos"].website} style={{ width: "100%", aspectRatio: "1024/575", objectFit: "contain", display: "block" }} />
+                        <img src={featuredAssets["dolma-aunti-momos"].website} alt="" loading="lazy" style={{ width: "100%", aspectRatio: "1024/575", objectFit: "contain", display: "block" }} />
                       </PCTile>
 
                       {/* 3. 9:16 Video Reel Tile (Right) */}
                       <VerticalTile rotation="4deg" zIndex={3} style={{ right: "3%" }}>
-                        <video src={`${featuredAssets["dolma-aunti-momos"].reel}#t=0.1`} autoPlay loop muted playsInline style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        <ViewportReel src={featuredAssets["dolma-aunti-momos"].reel} poster={featuredAssets["dolma-aunti-momos"].post} />
                       </VerticalTile>
                     </div>
                   )}

@@ -24,9 +24,9 @@ export default function Footer() {
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
-            <a href="#" className="logo">
+            <Link href="/" className="logo">
               <img src={fullLogo.src} alt="YENOH Logo" style={{ height: "34px", width: "auto" }} />
-            </a>
+            </Link>
             <p className="footer-desc">
               We build{" "}
               <HighlightText delay={0.3}>premium visual identities</HighlightText>

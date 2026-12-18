@@ -39,9 +39,9 @@ export default function About() {
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
           <h2>
-            <BlurText text="We don't create" delay={100} animateBy="words" direction="bottom" />
+            <BlurText text="We make content" delay={100} animateBy="words" direction="bottom" />
             {" "}
-            <HighlightText delay={0.6}>content.</HighlightText>
+            <HighlightText delay={0.6}>with purpose.</HighlightText>
           </h2>
           <p style={{ marginTop: "16px" }}>
             <BlurText text="We build brands people remember." delay={400} animateBy="words" direction="bottom" />
@@ -60,7 +60,7 @@ export default function About() {
             <HighlightText delay={0.5}>brand transformation</HighlightText>.
             {" "}We partner with founders who value craft, speed, and creative edge. By refusing templated solutions, we design{" "}
             <HighlightText delay={0.8}>visual identities</HighlightText>{" "}
-            and high-performing digital systems that stick in people's minds.
+            and high-performing digital systems that stick in people&apos;s minds.
           </p>
           <p>
             From the initial{" "}

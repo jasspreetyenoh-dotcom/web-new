@@ -134,13 +134,13 @@ const WebSlideshow = () => {
               </div>
               <div style={{ display: "flex", gap: "6px" }}>
                 <button
-                  onClick={() => setCurrentIndex((prev) => (prev - 1 + webSlides.length) % webSlides.length)}
+                  aria-label="Previous website example" onClick={() => setCurrentIndex((prev) => (prev - 1 + webSlides.length) % webSlides.length)}
                   style={{ width: isMobile ? "28px" : "36px", height: isMobile ? "28px" : "36px", borderRadius: "50%", background: "rgba(255,255,255,0.25)", backdropFilter: "blur(6px)", border: "1.5px solid rgba(255,255,255,0.4)", color: "#FFF", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: isMobile ? "13px" : "16px", fontWeight: 900 }}
                 >
                   ←
                 </button>
                 <button
-                  onClick={() => setCurrentIndex((prev) => (prev + 1) % webSlides.length)}
+                  aria-label="Next website example" onClick={() => setCurrentIndex((prev) => (prev + 1) % webSlides.length)}
                   style={{ width: isMobile ? "28px" : "36px", height: isMobile ? "28px" : "36px", borderRadius: "50%", background: "rgba(255,255,255,0.25)", backdropFilter: "blur(6px)", border: "1.5px solid rgba(255,255,255,0.4)", color: "#FFF", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: isMobile ? "13px" : "16px", fontWeight: 900 }}
                 >
                   →
@@ -159,7 +159,7 @@ const WebSlideshow = () => {
           View {current.title.split(" ")[0]} Case Study →
         </Link>
         <Link
-          href="/showcase"
+          href="/showcase?category=websites"
           className="btn-sm btn-ghost"
         >
           View All Websites →
@@ -273,13 +273,13 @@ const DualVerticalShowcase = () => {
             </div>
             <div style={{ display: "flex", gap: "6px" }}>
               <button
-                onClick={() => setCurrentReelIndex((prev) => (prev - 1 + reels.length) % reels.length)}
+                aria-label="Previous reel" onClick={() => setCurrentReelIndex((prev) => (prev - 1 + reels.length) % reels.length)}
                 style={{ width: "30px", height: "30px", borderRadius: "50%", background: "rgba(255,255,255,0.25)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.4)", color: "#FFF", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px" }}
               >
                 ↑
               </button>
               <button
-                onClick={() => setCurrentReelIndex((prev) => (prev + 1) % reels.length)}
+                aria-label="Next reel" onClick={() => setCurrentReelIndex((prev) => (prev + 1) % reels.length)}
                 style={{ width: "30px", height: "30px", borderRadius: "50%", background: "rgba(255,255,255,0.25)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.4)", color: "#FFF", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px" }}
               >
                 ↓
@@ -357,13 +357,13 @@ const DualVerticalShowcase = () => {
             </div>
             <div style={{ display: "flex", gap: "6px" }}>
               <button
-                onClick={() => setCurrentGridIndex((prev) => (prev - 1 + instaGrids.length) % instaGrids.length)}
+                aria-label="Previous Instagram grid" onClick={() => setCurrentGridIndex((prev) => (prev - 1 + instaGrids.length) % instaGrids.length)}
                 style={{ width: "30px", height: "30px", borderRadius: "50%", background: "rgba(255,255,255,0.25)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.4)", color: "#FFF", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px" }}
               >
                 ↑
               </button>
               <button
-                onClick={() => setCurrentGridIndex((prev) => (prev + 1) % instaGrids.length)}
+                aria-label="Next Instagram grid" onClick={() => setCurrentGridIndex((prev) => (prev + 1) % instaGrids.length)}
                 style={{ width: "30px", height: "30px", borderRadius: "50%", background: "rgba(255,255,255,0.25)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.4)", color: "#FFF", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px" }}
               >
                 ↓
@@ -673,7 +673,7 @@ const VideoProductionShowcase = () => {
               >
                 <div style={{ width: "100%", aspectRatio: "16/9", background: "#000", borderRadius: "6px", overflow: "hidden", position: "relative" }}>
                   {bv.type === "youtube" ? (
-                    <img src={bv.thumbnail} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <img src={bv.thumbnail} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   ) : (
                     <video src={`${bv.src}#t=0.1`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   )}
@@ -702,7 +702,7 @@ const VideoProductionShowcase = () => {
                   gap: "4px"
                 }}
               >
-                <img src={ep.thumbnail} style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", borderRadius: "6px" }} />
+                <img src={ep.thumbnail} alt="" loading="lazy" style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", borderRadius: "6px" }} />
                 <div style={{ fontSize: "11px", fontFamily: "var(--font-headings)", fontWeight: 800 }}>{ep.title}</div>
               </button>
             ))
@@ -1555,20 +1555,20 @@ const serviceData = [
       <div className="growth-section-card" style={{ background: "#FFFFFF", padding: "36px 32px", borderRadius: "28px", width: "100%", border: "3px solid var(--ink)", boxShadow: "8px 10px 0 var(--ink)", display: "flex", flexDirection: "column", gap: "28px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
           <div>
-            <div style={{ fontSize: "11px", fontFamily: "var(--font-headings)", fontWeight: 900, textTransform: "uppercase", color: "var(--ink-45)", letterSpacing: "1.5px" }}>Growth & ROI Engine</div>
+            <div style={{ fontSize: "11px", fontFamily: "var(--font-headings)", fontWeight: 900, textTransform: "uppercase", color: "var(--ink-45)", letterSpacing: "1.5px" }}>Performance Reporting</div>
             <h3 style={{ fontFamily: "var(--font-headings)", fontSize: "clamp(24px, 4vw, 36px)", fontWeight: 900, textTransform: "uppercase", color: "var(--ink)", marginTop: "4px" }}>Performance Marketing Dashboard</h3>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "#ECFDF5", color: "#065F46", padding: "6px 14px", borderRadius: "100px", border: "1.5px solid #10B981", fontSize: "12px", fontFamily: "var(--font-headings)", fontWeight: 800 }}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#10B981" }} />
-            Live Campaigns Active
+            Illustrative dashboard
           </div>
         </div>
 
         <div className="perf-marketing-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "16px" }}>
           {[
-            { label: "Weekly Leads", value: "50+ Leads", sub: "+310% vs baseline", accent: "#3B82F6", fill: "#EFF6FF" },
-            { label: "Avg ROAS", value: "4.8x ROI", sub: "Optimized ad spend", accent: "#10B981", fill: "#ECFDF5" },
-            { label: "Video Views", value: "10M+ Views", sub: "Organic + Meta ads", accent: "#8B5CF6", fill: "#F5F3FF" }
+            { label: "Weekly Leads", value: "50 leads", sub: "Example weekly volume", accent: "#3B82F6", fill: "#EFF6FF" },
+            { label: "Return on Ad Spend", value: "4.8× ROAS", sub: "Example revenue per ad rupee", accent: "#10B981", fill: "#ECFDF5" },
+            { label: "Video Views", value: "12K views", sub: "Example campaign views", accent: "#8B5CF6", fill: "#F5F3FF" }
           ].map((m, i) => (
             <motion.div
               key={i}
@@ -1584,7 +1584,7 @@ const serviceData = [
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-          {["Google Search Ads", "Meta Reels Ads", "High-Converting Funnels", "50+ Weekly Leads", "ROAS Optimization", "Retargeting"].map(tag => (
+          {["Google Search Ads", "Meta Reels Ads", "High-Converting Funnels", "Lead Tracking", "ROAS Optimization", "Retargeting"].map(tag => (
             <span key={tag} style={{ padding: "8px 16px", borderRadius: "100px", border: "2px solid var(--ink)", background: "var(--paper)", color: "var(--ink)", fontSize: "13px", fontFamily: "var(--font-headings)", fontWeight: 800, boxShadow: "2.5px 2.5px 0 var(--ink)" }}>{tag}</span>
           ))}
         </div>

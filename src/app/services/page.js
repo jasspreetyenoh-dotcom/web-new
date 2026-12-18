@@ -9,6 +9,12 @@ import ServiceExplorer from "@/components/ServiceExplorer";
 import IntroLoader from "@/components/IntroLoader";
 import CreativeEngineShowcase from "@/components/CreativeEngineShowcase";
 
+const featuredOffers = [
+  { label: "Content & Video", project: "Biinaii Studios", slug: "biinaii-studios" },
+  { label: "Ads & Growth", project: "Learnmatics", slug: "learnmatics" },
+  { label: "Websites & Apps", project: "DSIDEIN Studio", slug: "dsidein" },
+];
+
 export default function ServicesPage() {
   const [isIntroFinished, setIsIntroFinished] = useState(false);
 
@@ -64,9 +70,22 @@ export default function ServicesPage() {
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8 }}
             style={{ fontSize: "clamp(18px, 2.5vw, 28px)", color: "var(--ink-70)", maxWidth: "600px", lineHeight: 1.4 }}
           >
-            We create complete digital experiences that deliver real business impact.
+            Content and video that earn attention. Ads built for enquiries. Websites and apps that make the next step easy.
           </motion.p>
         </div>
+        <ul aria-label="YENOH services and related work" style={{
+          display: "flex", flexWrap: "wrap", listStyle: "none", gap: "14px 24px",
+          margin: "24px 0 0 30px", padding: 0, fontFamily: "var(--font-headings)", fontWeight: 800,
+        }}>
+          {featuredOffers.map(({ label, project, slug }) => (
+            <li key={slug}>
+              <Link href={`/portfolio/${slug}`} aria-label={`${label}: ${project} case study`}
+                style={{ color: "var(--ink)", textDecoration: "underline", textDecorationColor: "var(--yellow)", textUnderlineOffset: "4px" }}>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* 2. INTERACTIVE SERVICE EXPLORER */}
@@ -115,7 +134,7 @@ export default function ServicesPage() {
             View Portfolio
           </Link>
           <Link href="/contact" className="btn">
-            Let's Talk
+            Let&apos;s Talk
             <svg viewBox="0 0 40 20" style={{ width: 32, height: 16, marginLeft: 4 }}>
               <path d="M2 10 C 14 10, 26 10, 34 10" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" />
               <path d="M28 5 L36 10 L28 15" stroke="#1D1D1D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
