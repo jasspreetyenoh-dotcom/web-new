@@ -2,7 +2,7 @@
 
 Every contact form enquiry is:
 
-1. appended as a row to the **Enquiries** tab of a Google Sheet in your Drive,
+1. appended as a row to the Google Sheet "Yenoh – Website enquiries" in your Drive,
 2. listed on **yenoh.in/admin**, read live from that same Sheet (nothing is stored on Vercel's disk),
 3. emailed to **grow@yenoh.in** (sent by the Sheet's script from your Google account, reply-to = the enquirer).
 
@@ -10,14 +10,31 @@ The site talks to the Sheet through a Google Apps Script web app (`scripts/enqui
 `doPost` appends (and handles status changes / deletes from the admin page), `doGet` lists. Both reject
 any request without the shared secret. No Google service account is needed.
 
-## 1. Create the Sheet and script
+## Sheet columns
 
-1. Go to sheets.google.com and create a blank sheet, e.g. "YENOH Enquiries".
+The Sheet is "Yenoh – Website enquiries" (id in `SPREADSHEET_ID` at the top of the script); the first tab is used.
+Columns are matched by header name, so you can reorder them:
+
+| Header | Filled with |
+| --- | --- |
+| Timestamp | time the form was sent |
+| Name, Email, Phone, Company, Budget, Message | the form fields of the same name |
+| Service | the project types ticked, comma-separated |
+| Source page | the yenoh.in path the form was sent from (from the browser's Referer; may be blank) |
+| Status | New / Contacted / In discussion / Closed (set from /admin, or type one of these) |
+| ID | added by the script; the admin page uses it to update or delete the row |
+| Updated | added by the script; last status change |
+
+Don't rename or delete ID. Rows you type in by hand get an ID the next time /admin loads.
+
+## 1. Set up the script
+
+1. Open the "Yenoh – Website enquiries" Sheet.
 2. **Extensions → Apps Script**. Delete everything in `Code.gs` and paste the whole of `scripts/enquiries-apps-script.gs`. Save.
 3. Make the secret: run `openssl rand -hex 32` (or use any password generator, 40+ random characters). Keep it out of the repo and chat.
 4. **Project Settings** (gear icon) → **Script properties** → **Add script property**: Property `SECRET`, Value = your secret. Save.
 5. Back in the editor, pick the function **authorize** in the toolbar and click **Run**. Approve the permissions
-   (Advanced → Go to project → Allow). This creates the Enquiries tab and sends a test email to grow@yenoh.in.
+   (Advanced → Go to project → Allow). This adds the ID and Updated headers and sends a test email to grow@yenoh.in.
 6. **Deploy → New deployment** → gear → **Web app**. Description "YENOH enquiries", Execute as **Me**,
    Who has access **Anyone**. **Deploy**, then copy the **Web app URL** (`https://script.google.com/macros/s/…/exec`).
 
@@ -44,7 +61,7 @@ Sheet, so leads still reach the inbox if Google is briefly down. Without it the 
 ## 3. Test
 
 1. Submit the form on yenoh.in/contact (or a preview URL) with a clearly marked test message.
-2. A new row appears in the Enquiries tab, an email arrives at grow@yenoh.in, and replying goes to the test address.
+2. A new row appears in the Sheet (Status "New", Source page "/contact"), an email arrives at grow@yenoh.in, and replying goes to the test address.
 3. Open yenoh.in/admin, log in: the enquiry is listed. Change its status and delete it; the Sheet row updates / disappears.
 
 If the form shows "The form couldn't send your message…", or the admin page says it can't reach the Sheet,

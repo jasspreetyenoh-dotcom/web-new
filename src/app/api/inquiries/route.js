@@ -31,6 +31,16 @@ const json = (body, status = 200) => NextResponse.json(body, { status, headers: 
 const notConfigured = () => json({ success: false, error: "The enquiries Google Sheet isn't connected (ENQUIRY_SHEET_WEBHOOK_URL / ENQUIRY_SHEET_SECRET)." }, 503);
 const sheetFailed = () => json({ success: false, error: "Couldn't reach the enquiries Google Sheet." }, 502);
 
+// "Source page" column: the yenoh.in path the form was sent from (e.g. /contact?utm_source=instagram).
+function sourcePage(referer) {
+  try {
+    const url = new URL(referer);
+    return (url.pathname + url.search).slice(0, 200);
+  } catch {
+    return "";
+  }
+}
+
 async function admin() {
   return isAuthorized(await cookies());
 }
@@ -63,6 +73,7 @@ export async function POST(request) {
 
   const { error, value: inquiry } = parseInquiry(body);
   if (error) return json({ success: false, error }, 400);
+  inquiry.sourcePage = sourcePage(request.headers.get("referer"));
 
   if (localFile()) {
     writeLocal([inquiry, ...readLocal()]);
