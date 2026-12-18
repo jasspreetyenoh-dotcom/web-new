@@ -1,5 +1,5 @@
 /**
- * YENOH website enquiries: Google Apps Script web app for the Sheet "Yenoh – Website enquiries".
+ * YENOH website enquiries: Google Apps Script web app for the Sheet "yenoh enquiries".
  * The secret lives only in Script properties (SECRET) and in Vercel (ENQUIRY_SHEET_SECRET), never in this file.
  *
  *   doPost  { secret, action: "add", inquiry, sendEmail }   append a row and email NOTIFY_TO
@@ -11,7 +11,7 @@
  * added at the end if missing: the admin page needs ID to change or delete a row.
  * Setup steps are in YENOH-CONTACT.md.
  */
-const SPREADSHEET_ID = "1bGMAe0P7t035c5gXv3N3LBMGBkR8HSMCdKEmamwkBOw";
+const SPREADSHEET_ID = "1FB5NyABpMe3AtHtogHdTd-3LbzYygaEgV_BJDTPaQx4";
 const NOTIFY_TO = "grow@yenoh.in";
 
 // Sheet header -> enquiry field from the website.
@@ -51,6 +51,7 @@ function columns_(sheet) {
     }
     map[COLUMNS[label]] = index + 1;
   });
+  if (sheet.getFrozenRows() === 0) sheet.setFrozenRows(1);
   return map;
 }
 
@@ -183,5 +184,5 @@ function doPost(e) {
 // adds the ID / Updated headers, and sends a test email to NOTIFY_TO.
 function authorize() {
   columns_(sheet_());
-  MailApp.sendEmail(NOTIFY_TO, "YENOH enquiries script connected", "The Yenoh – Website enquiries Sheet can now send notifications.");
+  MailApp.sendEmail(NOTIFY_TO, "YENOH enquiries script connected", "The yenoh enquiries Sheet can now send notifications.");
 }

@@ -2,7 +2,7 @@
 
 Every contact form enquiry is:
 
-1. appended as a row to the Google Sheet "Yenoh – Website enquiries" in your Drive,
+1. appended as a row to the Google Sheet "yenoh enquiries" in your Drive,
 2. listed on **yenoh.in/admin**, read live from that same Sheet (nothing is stored on Vercel's disk),
 3. emailed to **grow@yenoh.in** (sent by the Sheet's script from your Google account, reply-to = the enquirer).
 
@@ -12,8 +12,8 @@ any request without the shared secret. No Google service account is needed.
 
 ## Sheet columns
 
-The Sheet is "Yenoh – Website enquiries" (id in `SPREADSHEET_ID` at the top of the script); the first tab is used.
-Columns are matched by header name, so you can reorder them:
+The Sheet is "yenoh enquiries" (id in `SPREADSHEET_ID` at the top of the script); the first tab is used.
+The script writes this header row itself on first use (the Sheet can start empty). Columns are matched by header name, so you can reorder them:
 
 | Header | Filled with |
 | --- | --- |
@@ -29,12 +29,12 @@ Don't rename or delete ID. Rows you type in by hand get an ID the next time /adm
 
 ## 1. Set up the script
 
-1. Open the "Yenoh – Website enquiries" Sheet.
+1. Open the "yenoh enquiries" Sheet.
 2. **Extensions → Apps Script**. Delete everything in `Code.gs` and paste the whole of `scripts/enquiries-apps-script.gs`. Save.
 3. Make the secret: run `openssl rand -hex 32` (or use any password generator, 40+ random characters). Keep it out of the repo and chat.
 4. **Project Settings** (gear icon) → **Script properties** → **Add script property**: Property `SECRET`, Value = your secret. Save.
 5. Back in the editor, pick the function **authorize** in the toolbar and click **Run**. Approve the permissions
-   (Advanced → Go to project → Allow). This adds the ID and Updated headers and sends a test email to grow@yenoh.in.
+   (Advanced → Go to project → Allow). This writes the header row and sends a test email to grow@yenoh.in.
 6. **Deploy → New deployment** → gear → **Web app**. Description "YENOH enquiries", Execute as **Me**,
    Who has access **Anyone**. **Deploy**, then copy the **Web app URL** (`https://script.google.com/macros/s/…/exec`).
 
