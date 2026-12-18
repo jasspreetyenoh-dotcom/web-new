@@ -179,8 +179,10 @@ export default function AdminPage() {
       const res = await fetch("/api/inquiries");
       const data = await res.json();
       if (data.success) setInquiries(data.inquiries);
+      else showToast(data.error || "Couldn't load enquiries.");
     } catch (err) {
       console.error(err);
+      showToast("Couldn't load enquiries.");
     } finally {
       setLoadingInquiries(false);
     }

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 export const INQUIRY_EMAIL = "grow@yenoh.in";
-const DEFAULT_RECIPIENTS = ["grow@yenoh.in", "workasjaspreet@gmail.com"];
+const DEFAULT_RECIPIENTS = [INQUIRY_EMAIL];
 export const INQUIRY_FALLBACK = "The form couldn’t send your message. Please email grow@yenoh.in directly.";
 
 const MAX_LENGTHS = { name: 120, email: 254, company: 160, phone: 40, budget: 80, message: 5000 };
@@ -55,31 +55,27 @@ export function sheetConfigured(env = process.env) {
 }
 
 // Talks to the Google Apps Script web app bound to the enquiries Google Sheet.
-// Actions: add (also emails the recipients when emailFromSheet is true), list, update, delete.
+// "list" is a GET (doGet); "add", "update" and "delete" are POSTs (doPost). Both carry the shared secret.
 export async function callSheet(action, payload = {}, { env = process.env, send = fetch } = {}) {
   if (!sheetConfigured(env)) return { ok: false, reason: "not_configured" };
+  const url = new URL(env.ENQUIRY_SHEET_WEBHOOK_URL.trim());
+  const secret = env.ENQUIRY_SHEET_SECRET.trim();
+  const request = { redirect: "follow", signal: AbortSignal.timeout(15000), cache: "no-store" };
+  if (action === "list") {
+    url.searchParams.set("secret", secret);
+    request.method = "GET";
+  } else {
+    request.method = "POST";
+    request.headers = { "Content-Type": "text/plain;charset=utf-8" };
+    request.body = JSON.stringify({ secret, action, ...payload });
+  }
   try {
-    const response = await send(env.ENQUIRY_SHEET_WEBHOOK_URL.trim(), {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ secret: env.ENQUIRY_SHEET_SECRET.trim(), action, ...payload }),
-      redirect: "follow",
-      signal: AbortSignal.timeout(15000),
-      cache: "no-store",
-    });
+    const response = await send(url.toString(), request);
     const data = response.ok ? await response.json().catch(() => null) : null;
     return data?.ok ? { ok: true, data } : { ok: false, reason: "sheet_" + (data?.error || response.status) };
   } catch {
     return { ok: false, reason: "sheet_unreachable" };
   }
-}
-
-export function inquiryMode(env) {
-  // A production local file is only supported on a host with an explicitly mounted volume.
-  if (env.VERCEL === "1") return "email";
-  if (env.YENOH_INQUIRY_MODE === "file" && env.YENOH_INQUIRY_DATA_DIR) return "file";
-  if (env.YENOH_INQUIRY_MODE === "email" || env.NODE_ENV === "production") return "email";
-  return "file";
 }
 
 export async function sendInquiryEmail(inquiry, { env = process.env, send = fetch } = {}) {
