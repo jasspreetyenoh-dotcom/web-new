@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { 
+  authConfigured,
   ADMIN_COOKIE_NAME, 
   generateSignedToken, 
   isAuthorized, 
@@ -21,6 +22,7 @@ export async function GET() {
 // POST /api/admin/auth - Secure Login with rate limiting and signed HMAC token
 export async function POST(request) {
   try {
+    if (!authConfigured) return NextResponse.json({ success: false, error: "Admin login is not configured." }, { status: 503 });
     const ip = request.headers.get("x-forwarded-for") || "client_ip";
     
     // Check rate limit

@@ -1,11 +1,8 @@
 import crypto from "crypto";
 
-// The repository is public, so production must set its own ADMIN_PASSCODE and AUTH_SECRET.
-// Without them the admin page stays locked in production instead of using a known default.
-const IS_PROD = process.env.NODE_ENV === "production";
-const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || (IS_PROD ? "" : "yenoh2026");
-const AUTH_SECRET = process.env.AUTH_SECRET || (IS_PROD ? "" : "yenoh-studio-super-secret-key-2026-auth");
-const ADMIN_READY = ADMIN_PASSCODE.length >= 8 && AUTH_SECRET.length >= 16;
+const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE?.trim() || "";
+const AUTH_SECRET = process.env.AUTH_SECRET?.trim() || "";
+export const authConfigured = ADMIN_PASSCODE.length >= 16 && AUTH_SECRET.length >= 32;
 export const ADMIN_COOKIE_NAME = "yenoh_admin_session";
 
 // In-memory rate limiting map for brute-force protection
@@ -44,6 +41,7 @@ export function clearFailedAttempts(ip = "client") {
 
 // Generate secure HMAC-signed token: payload.signature
 export function generateSignedToken() {
+  if (!authConfigured) throw new Error("Admin login not configured");
   const timestamp = Date.now();
   const nonce = crypto.randomBytes(16).toString("hex");
   const payload = `${timestamp}:${nonce}`;
@@ -57,8 +55,7 @@ export function generateSignedToken() {
 
 // Validate token format, signature, and expiration (valid for 7 days)
 export function verifySignedToken(token) {
-  if (!ADMIN_READY) return false;
-  if (!token || typeof token !== "string") return false;
+  if (!authConfigured || !token || typeof token !== "string") return false;
 
   const parts = token.split(".");
   if (parts.length !== 2) return false;
@@ -67,7 +64,7 @@ export function verifySignedToken(token) {
   const [timestampStr] = payload.split(":");
   const timestamp = parseInt(timestampStr, 10);
 
-  if (isNaN(timestamp)) return false;
+  if (!Number.isSafeInteger(timestamp) || timestamp > Date.now()) return false;
 
   // Check 7-day expiration
   const sevenDays = 7 * 24 * 60 * 60 * 1000;
@@ -100,8 +97,7 @@ export function isAuthorized(cookieStore) {
 }
 
 export function validatePasscode(input) {
-  if (!ADMIN_READY) return false;
-  if (!input || typeof input !== "string") return false;
+  if (!authConfigured || !input || typeof input !== "string") return false;
 
   // Constant-time string comparison to prevent timing attacks
   const a = Buffer.from(input.trim());

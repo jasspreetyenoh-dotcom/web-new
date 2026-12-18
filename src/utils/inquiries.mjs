@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 export const INQUIRY_EMAIL = "grow@yenoh.in";
 const DEFAULT_RECIPIENTS = ["grow@yenoh.in", "workasjaspreet@gmail.com"];
-export const INQUIRY_FALLBACK = "The form couldn’t send your message. Please email grow@yenoh.in directly.";
+export const INQUIRY_FALLBACK = "Message not delivered. Please try again.";
 
 const MAX_LENGTHS = { name: 120, email: 254, company: 160, phone: 40, budget: 80, message: 5000 };
 const EMAIL_PATTERN = /^[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[^\s@<>(),;:]+$/u;
@@ -50,6 +50,12 @@ export function enquiryRecipients(env = process.env) {
   return list.length ? [...new Set(list)] : DEFAULT_RECIPIENTS;
 }
 
+export function notificationsEnabled(env = process.env) {
+  const recipients = (env.ENQUIRY_EMAILS || "").split(",").map(s => s.trim()).filter(Boolean);
+  return env.YENOH_INQUIRY_NOTIFY === "1" && recipients.length > 0 &&
+    recipients.every(address => EMAIL_PATTERN.test(address));
+}
+
 export function sheetConfigured(env = process.env) {
   return /^https:\/\/script\.google\.com\//.test(env.ENQUIRY_SHEET_WEBHOOK_URL?.trim() || "") && Boolean(env.ENQUIRY_SHEET_SECRET?.trim());
 }
@@ -72,14 +78,6 @@ export async function callSheet(action, payload = {}, { env = process.env, send 
   } catch {
     return { ok: false, reason: "sheet_unreachable" };
   }
-}
-
-export function inquiryMode(env) {
-  // A production local file is only supported on a host with an explicitly mounted volume.
-  if (env.VERCEL === "1") return "email";
-  if (env.YENOH_INQUIRY_MODE === "file" && env.YENOH_INQUIRY_DATA_DIR) return "file";
-  if (env.YENOH_INQUIRY_MODE === "email" || env.NODE_ENV === "production") return "email";
-  return "file";
 }
 
 export async function sendInquiryEmail(inquiry, { env = process.env, send = fetch } = {}) {
