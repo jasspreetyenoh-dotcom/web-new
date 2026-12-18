@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ALL_PROJECTS } from "@/data/projects";
+import VentureWork from "@/components/VentureWork";
 import TabbedGallery from "@/components/TabbedGallery";
 import PresentationMode from "@/components/PresentationMode";
 import BlurText from "@/components/BlurText";
@@ -453,7 +454,8 @@ export default function PortfolioContent({ slug }) {
               </MotionLink>
             </div>
 
-            {/* EXPANDED HERO (Solid Brand Color - No Shadows or Vignettes) */}
+            {["knduct", "pigeon"].includes(activeProject.id) ? (<VentureWork key={activeProject.id} project={activeProject} />) : (<>
+              {/* EXPANDED HERO (Solid Brand Color - No Shadows or Vignettes) */}
             <motion.div
               layoutId={`project-container-${activeProject.id}`}
               className="cs-hero-container"
@@ -594,6 +596,10 @@ export default function PortfolioContent({ slug }) {
               <section className="cs-section" style={{ padding: "0 40px 120px", maxWidth: "1400px", margin: "0 auto" }}>
                 <TabbedGallery gallery={activeProject.gallery} />
               </section>
+
+              </motion.div>
+              </>)}
+              <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.6 }}>
 
               {/* Results Wall */}
               {((activeProject.results && activeProject.results.length > 0) || activeProject.viralSpotlight || activeProject.adminPortalSpotlight) && (
