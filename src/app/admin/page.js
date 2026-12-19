@@ -72,6 +72,7 @@ export default function AdminPage() {
   const [inquiryStatusFilter, setInquiryStatusFilter] = useState("all");
   const [selectedInquiry, setSelectedInquiry] = useState(null);
   const [loadingInquiries, setLoadingInquiries] = useState(false);
+  const [inquiriesWarning, setInquiriesWarning] = useState("");
 
   // Projects State
   const [projects, setProjects] = useState([]);
@@ -175,12 +176,16 @@ export default function AdminPage() {
   // Inquiries Handlers
   const fetchInquiries = async () => {
     setLoadingInquiries(true);
+    setInquiriesWarning("");
     try {
       const res = await fetch("/api/inquiries");
       const data = await res.json();
-      if (data.success) setInquiries(data.inquiries);
-    } catch (err) {
-      console.error(err);
+      if (!res.ok || !data.success) throw new Error();
+      setInquiries(data.inquiries);
+      if (data.partial) setInquiriesWarning("One enquiry store is unavailable. This list may be incomplete. Refresh to try again.");
+    } catch {
+      setInquiries([]);
+      setInquiriesWarning("Could not load enquiries. Refresh to try again.");
     } finally {
       setLoadingInquiries(false);
     }
@@ -200,7 +205,7 @@ export default function AdminPage() {
           setSelectedInquiry(prev => ({ ...prev, status }));
         }
         showToast(`Status updated to ${status.replace("_", " ")}.`);
-      }
+      } else { showToast("Failed to update status."); }
     } catch (err) {
       showToast("Failed to update status.");
     }
@@ -215,7 +220,7 @@ export default function AdminPage() {
         setInquiries(prev => prev.filter(inq => inq.id !== id));
         if (selectedInquiry?.id === id) setSelectedInquiry(null);
         showToast("Inquiry deleted.");
-      }
+      } else { showToast("Failed to delete inquiry. Refresh to check the list."); }
     } catch (err) {
       showToast("Failed to delete inquiry.");
     }
@@ -948,11 +953,12 @@ export default function AdminPage() {
             </div>
 
             {/* Inquiries Stream */}
+            {inquiriesWarning && <p role="alert">{inquiriesWarning}</p>}
             {loadingInquiries ? (
               <div style={{ padding: "40px", textAlign: "center", background: "#FFFFFF", borderRadius: "16px", border: "1px solid #E2E8F0" }}>
                 Loading inquiries...
               </div>
-            ) : filteredInquiries.length === 0 ? (
+            ) : inquiriesWarning && !filteredInquiries.length ? null : filteredInquiries.length === 0 ? (
               <div style={{
                 padding: "60px 24px",
                 textAlign: "center",
