@@ -1,10 +1,40 @@
 # YENOH contact enquiries
 
-Production sends enquiries to grow@yenoh.in. The sender's address is used only as the reply-to. Vercel Functions must not use the project checkout as durable storage. On Vercel the shared inbox is the source of truth for new enquiries; the existing admin file list is not synchronized with it.
+Every enquiry from the contact form on yenoh.in is:
 
-1. Verify the sending domain in Resend and set the server-only, sending-restricted RESEND_API_KEY in the relevant Vercel environment. The default From is YENOH Website <grow@yenoh.in>; optionally set YENOH_INQUIRY_FROM to a different verified sender. Never commit or share the key.
-2. Before publishing, submit one clearly marked enquiry in an approved preview. Verify it arrives at grow@yenoh.in and the reply-to is the test sender.
-3. Social cards appear only for configured URLs: NEXT_PUBLIC_YENOH_INSTAGRAM_URL, NEXT_PUBLIC_YENOH_FACEBOOK_URL, NEXT_PUBLIC_YENOH_YOUTUBE_URL, NEXT_PUBLIC_YENOH_LINKEDIN_URL. Use verified profile URLs.
-4. Missing configuration or provider failure returns a friendly message with the direct email address, rather than a false success.
+1. saved as a private file in **Vercel Blob** storage (one file per enquiry; nothing on the server's disk),
+2. listed on **yenoh.in/admin**, where you can change its status or delete it,
+3. emailed to **grow@yenoh.in** through Resend (reply-to = the person who sent it).
 
-Run the non-sending fixtures with node --test tests/inquiries.test.mjs. Development keeps the file workflow. A different production host can opt into file-only storage via YENOH_INQUIRY_MODE=file and YENOH_INQUIRY_DATA_DIR pointed at a mounted durable volume.
+The visitor sees "sent" only once the enquiry is stored or has reached the inbox; otherwise they are asked to email grow@yenoh.in directly.
+
+## Vercel settings (yenoh.in project)
+
+1. **Storage → Create → Blob**, name it e.g. `yenoh-enquiries`, and connect it to this project (Production and Preview).
+   Vercel adds `BLOB_READ_WRITE_TOKEN` by itself. Files are written as private, so they can't be opened by URL.
+2. **Settings → Environment Variables**:
+
+| Name | Value |
+| --- | --- |
+| `RESEND_API_KEY` | a Resend API key with sending access (yenoh.in verified in Resend) |
+| `YENOH_INQUIRY_FROM` | optional, default `YENOH Website <grow@yenoh.in>` |
+| `ENQUIRY_EMAILS` | optional, comma-separated recipients, default `grow@yenoh.in` |
+| `ADMIN_PASSCODE` / `AUTH_SECRET` | if not already set (8+ / 16+ characters) |
+
+Then redeploy.
+
+## Test
+
+Send a clearly marked test enquiry on yenoh.in/contact. It appears on yenoh.in/admin and an email reaches grow@yenoh.in;
+replying goes to the test address. Change its status, then delete it.
+
+## Later: Yenoh Desk
+
+Sending enquiries to desk.yenoh.in as well is built but parked until Claude has GitHub access to `yenoh-desk`.
+
+## Development
+
+Without `BLOB_READ_WRITE_TOKEN`, `npm run dev` stores enquiries in `data/inquiries.json` (git-ignored). Tests: `node --test tests/*.test.mjs`.
+
+Social cards appear only for configured URLs: `NEXT_PUBLIC_YENOH_INSTAGRAM_URL`, `NEXT_PUBLIC_YENOH_FACEBOOK_URL`,
+`NEXT_PUBLIC_YENOH_YOUTUBE_URL`, `NEXT_PUBLIC_YENOH_LINKEDIN_URL`.
