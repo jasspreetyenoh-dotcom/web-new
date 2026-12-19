@@ -3,15 +3,15 @@ import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
 import { isAuthorized } from "@/utils/adminAuth";
-import { INQUIRY_FALLBACK, callSheet, parseInquiry, sendInquiryEmail, sheetConfigured } from "@/utils/inquiries.mjs";
+import { INQUIRY_FALLBACK, callDesk, deskConfigured, parseInquiry } from "@/utils/inquiries.mjs";
 
 export const runtime = "nodejs";
 
-// The Google Sheet (via its Apps Script web app) is the only store in production.
-// A local JSON file is used only in development when the Sheet isn't configured.
+// Enquiries live in Yenoh Desk (desk.yenoh.in), which also emails grow@yenoh.in.
+// A local JSON file is used only in development when Desk isn't configured.
 const STATUSES = ["new", "contacted", "in_discussion", "closed"];
 const ID_PATTERN = /^inq_[a-zA-Z0-9_-]+$/;
-const localFile = () => !sheetConfigured() && process.env.NODE_ENV !== "production";
+const localFile = () => !deskConfigured() && process.env.NODE_ENV !== "production";
 const DEV_FILE = path.join(process.cwd(), "data", "inquiries.json");
 
 function readLocal() {
@@ -28,8 +28,8 @@ function writeLocal(data) {
 }
 
 const json = (body, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
-const notConfigured = () => json({ success: false, error: "The enquiries Google Sheet isn't connected (ENQUIRY_SHEET_WEBHOOK_URL / ENQUIRY_SHEET_SECRET)." }, 503);
-const sheetFailed = () => json({ success: false, error: "Couldn't reach the enquiries Google Sheet." }, 502);
+const notConfigured = () => json({ success: false, error: "Yenoh Desk isn't connected (DESK_API_URL / ENQUIRY_API_SECRET)." }, 503);
+const deskFailed = () => json({ success: false, error: "Couldn't reach Yenoh Desk." }, 502);
 
 // "Source page" column: the yenoh.in path the form was sent from (e.g. /contact?utm_source=instagram).
 function sourcePage(referer) {
@@ -45,15 +45,15 @@ async function admin() {
   return isAuthorized(await cookies());
 }
 
-// GET /api/inquiries - list enquiries from the Google Sheet (admin only)
+// GET /api/inquiries - list enquiries from Desk (admin only)
 export async function GET() {
   if (!(await admin())) return json({ success: false, error: "Unauthorized." }, 401);
   if (localFile()) return json({ success: true, inquiries: readLocal() });
-  if (!sheetConfigured()) return notConfigured();
-  const result = await callSheet("list");
+  if (!deskConfigured()) return notConfigured();
+  const result = await callDesk("list");
   if (!result.ok) {
-    console.error("Enquiry sheet list failed", result.reason);
-    return sheetFailed();
+    console.error("Enquiry list from Desk failed", result.reason);
+    return deskFailed();
   }
   return json({ success: true, inquiries: result.data.inquiries || [] });
 }
@@ -80,20 +80,15 @@ export async function POST(request) {
     return json({ success: true, id: inquiry.id }, 201);
   }
 
-  // The Sheet's script emails grow@yenoh.in itself. If Resend is configured it sends instead,
-  // so a lead still reaches the inbox even when the Sheet is briefly unreachable.
-  const resendReady = Boolean(process.env.RESEND_API_KEY?.trim());
-  const [sheet, email] = await Promise.all([
-    sheetConfigured() ? callSheet("add", { inquiry, sendEmail: !resendReady }) : { ok: false, reason: "not_configured" },
-    resendReady ? sendInquiryEmail(inquiry) : { ok: false, reason: "not_configured" },
-  ]);
-  if (!sheet.ok) console.error("Enquiry sheet append failed", sheet.reason);
-  if (resendReady && !email.ok) console.error("Enquiry email failed", email.reason);
-  if (!sheet.ok && !email.ok) return json({ success: false, error: INQUIRY_FALLBACK }, 503);
+  const result = await callDesk("add", { inquiry });
+  if (!result.ok) {
+    console.error("Enquiry not saved in Desk", result.reason);
+    return json({ success: false, error: INQUIRY_FALLBACK }, 503);
+  }
   return json({ success: true, id: inquiry.id }, 201);
 }
 
-// PATCH /api/inquiries - change an enquiry's status in the Sheet (admin only)
+// PATCH /api/inquiries - change an enquiry's status in Desk (admin only)
 export async function PATCH(request) {
   if (!(await admin())) return json({ success: false, error: "Unauthorized." }, 401);
   const { id, status } = await request.json().catch(() => ({}));
@@ -108,14 +103,14 @@ export async function PATCH(request) {
     writeLocal(all);
     return json({ success: true, inquiry: item });
   }
-  if (!sheetConfigured()) return notConfigured();
-  const result = await callSheet("update", { id, status });
-  if (result.reason === "sheet_not_found") return json({ success: false, error: "Inquiry not found." }, 404);
-  if (!result.ok) return sheetFailed();
+  if (!deskConfigured()) return notConfigured();
+  const result = await callDesk("update", { id, status });
+  if (result.reason === "desk_not_found") return json({ success: false, error: "Inquiry not found." }, 404);
+  if (!result.ok) return deskFailed();
   return json({ success: true, inquiry: result.data.inquiry });
 }
 
-// DELETE /api/inquiries?id=... - remove an enquiry row from the Sheet (admin only)
+// DELETE /api/inquiries?id=... - remove an enquiry from Desk (admin only)
 export async function DELETE(request) {
   if (!(await admin())) return json({ success: false, error: "Unauthorized." }, 401);
   const id = new URL(request.url).searchParams.get("id");
@@ -125,9 +120,9 @@ export async function DELETE(request) {
     writeLocal(readLocal().filter((i) => i.id !== id));
     return json({ success: true, message: "Inquiry removed." });
   }
-  if (!sheetConfigured()) return notConfigured();
-  const result = await callSheet("delete", { id });
-  if (result.reason === "sheet_not_found") return json({ success: false, error: "Inquiry not found." }, 404);
-  if (!result.ok) return sheetFailed();
+  if (!deskConfigured()) return notConfigured();
+  const result = await callDesk("delete", { id });
+  if (result.reason === "desk_not_found") return json({ success: false, error: "Inquiry not found." }, 404);
+  if (!result.ok) return deskFailed();
   return json({ success: true, message: "Inquiry removed." });
 }
