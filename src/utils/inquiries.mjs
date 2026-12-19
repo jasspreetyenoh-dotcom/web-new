@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+const DEFAULT_RECIPIENTS = ["grow@yenoh.in"];
 export const INQUIRY_FALLBACK = "The form couldn’t send your message. Please email grow@yenoh.in directly.";
 
 const MAX_LENGTHS = { name: 120, email: 254, company: 160, phone: 40, budget: 80, message: 5000 };
@@ -39,30 +40,53 @@ export function parseInquiry(data) {
   };
 }
 
-// Enquiries are stored in Yenoh Desk (desk.yenoh.in), which also emails grow@yenoh.in.
-// DESK_API_URL is Desk's address; ENQUIRY_API_SECRET is the same secret set on Desk.
-export function deskConfigured(env = process.env) {
-  const url = env.DESK_API_URL?.trim() || "";
-  return /^(https:\/\/|http:\/\/localhost[:/])/.test(url) && (env.ENQUIRY_API_SECRET?.trim() || "").length >= 24;
+// ENQUIRY_EMAILS is a comma-separated list of addresses that receive every enquiry.
+export function enquiryRecipients(env = process.env) {
+  const list = (env.ENQUIRY_EMAILS || "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter((value) => EMAIL_PATTERN.test(value));
+  return list.length ? [...new Set(list)] : DEFAULT_RECIPIENTS;
 }
 
-// action: "add" | "list" | "update" | "delete"
-export async function callDesk(action, payload = {}, { env = process.env, send = fetch } = {}) {
-  if (!deskConfigured(env)) return { ok: false, reason: "not_configured" };
-  const url = new URL("/api/enquiries", env.DESK_API_URL.trim());
-  const method = { add: "POST", list: "GET", update: "PATCH", delete: "DELETE" }[action];
-  if (action === "delete") url.searchParams.set("id", payload.id);
+export async function sendInquiryEmail(inquiry, { env = process.env, send = fetch } = {}) {
+  if (!env.RESEND_API_KEY?.trim()) return { ok: false, reason: "not_configured" };
+  const text = [
+    "New enquiry from the YENOH website",
+    "Reference: " + inquiry.id,
+    "Name: " + inquiry.name,
+    "Email: " + inquiry.email,
+    "Company: " + (inquiry.company || "—"),
+    "Phone: " + (inquiry.phone || "—"),
+    "Project types: " + (inquiry.projectTypes.join(", ") || "—"),
+    "Budget: " + (inquiry.budget || "—"),
+    "Page: " + (inquiry.sourcePage || "—"),
+    "",
+    inquiry.message,
+  ].join("\n");
   try {
-    const response = await send(url.toString(), {
-      method,
-      headers: { Authorization: "Bearer " + env.ENQUIRY_API_SECRET.trim(), "Content-Type": "application/json" },
-      body: method === "POST" || method === "PATCH" ? JSON.stringify(payload) : undefined,
-      signal: AbortSignal.timeout(15000),
+    const response = await send("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.RESEND_API_KEY.trim(),
+        "Content-Type": "application/json",
+        "Idempotency-Key": inquiry.id,
+      },
+      body: JSON.stringify({
+        from: env.YENOH_INQUIRY_FROM?.trim() || "YENOH Website <grow@yenoh.in>",
+        to: enquiryRecipients(env),
+        reply_to: inquiry.email,
+        subject: "New YENOH website enquiry",
+        text,
+      }),
+      signal: AbortSignal.timeout(10000),
       cache: "no-store",
     });
-    const data = await response.json().catch(() => null);
-    return data?.ok ? { ok: true, data } : { ok: false, reason: "desk_" + (data?.error || response.status) };
+    const receipt = response.ok ? await response.json() : null;
+    return receipt?.id
+      ? { ok: true }
+      : { ok: false, reason: "provider_" + response.status };
   } catch {
-    return { ok: false, reason: "desk_unreachable" };
+    return { ok: false, reason: "provider_unreachable" };
   }
 }

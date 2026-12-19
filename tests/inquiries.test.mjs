@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callDesk, deskConfigured, parseInquiry } from "../src/utils/inquiries.mjs";
+import { enquiryRecipients, parseInquiry, sendInquiryEmail } from "../src/utils/inquiries.mjs";
 
 const sample = { name: " Demo Name ", email: "Demo@example.com", company: "Example", projectTypes: ["Website Design", "Website Design"], message: "Pilot project" };
 
@@ -16,37 +16,33 @@ test("validates field types, size, message and a single email address", () => {
   for (const body of [null, [], { ...sample, email: "invalid" }, { ...sample, email: "some@example.com\nother@example.com" }, { ...sample, message: " " }, { ...sample, phone: [] }, { ...sample, name: "x".repeat(121) }, { ...sample, projectTypes: [2] }]) assert.equal(typeof parseInquiry(body).error, "string");
 });
 
-const env = { DESK_API_URL: "https://desk.yenoh.in", ENQUIRY_API_SECRET: "x".repeat(24) };
-
-test("Desk is used only with an https URL and a long secret", async () => {
-  assert.equal(deskConfigured(env), true);
-  for (const bad of [{}, { ...env, DESK_API_URL: "http://desk.yenoh.in" }, { ...env, ENQUIRY_API_SECRET: "short" }]) {
-    assert.equal(deskConfigured(bad), false);
-    assert.equal((await callDesk("list", {}, { env: bad, send: () => assert.fail() })).ok, false);
-  }
+test("routes to the default recipients and uses the validated email as reply-to", async () => {
+  const { value } = parseInquiry(sample);
+  const sent = await sendInquiryEmail(value, {
+    env: { RESEND_API_KEY: "fixture", YENOH_INQUIRY_FROM: "YENOH <sender@yenoh.in>" },
+    send: async (url, request) => {
+      assert.equal(url, "https://api.resend.com/emails");
+      const input = JSON.parse(request.body);
+      assert.deepEqual(input.to, ["grow@yenoh.in"]);
+      assert.equal(input.reply_to, "demo@example.com");
+      assert.equal(input.from, "YENOH <sender@yenoh.in>");
+      assert.equal(input.html, undefined);
+      assert.equal(request.headers["Idempotency-Key"], value.id);
+      return Response.json({ id: "synthetic-receipt" });
+    },
+  });
+  assert.deepEqual(sent, { ok: true });
 });
 
-test("each action uses the right method, URL and bearer secret", async () => {
-  const seen = [];
-  const send = async (url, req) => {
-    seen.push([req.method, url, req.headers.Authorization, req.body && JSON.parse(req.body)]);
-    return Response.json({ ok: true });
-  };
-  await callDesk("add", { inquiry: { id: "inq_1" } }, { env, send });
-  await callDesk("list", {}, { env, send });
-  await callDesk("update", { id: "inq_1", status: "closed" }, { env, send });
-  await callDesk("delete", { id: "inq_1" }, { env, send });
-  const auth = "Bearer " + env.ENQUIRY_API_SECRET;
-  assert.deepEqual(seen, [
-    ["POST", "https://desk.yenoh.in/api/enquiries", auth, { inquiry: { id: "inq_1" } }],
-    ["GET", "https://desk.yenoh.in/api/enquiries", auth, undefined],
-    ["PATCH", "https://desk.yenoh.in/api/enquiries", auth, { id: "inq_1", status: "closed" }],
-    ["DELETE", "https://desk.yenoh.in/api/enquiries?id=inq_1", auth, undefined],
-  ]);
+test("missing configuration or provider failure never reports success", async () => {
+  const { value } = parseInquiry(sample);
+  assert.deepEqual(await sendInquiryEmail(value, { env: {}, send: () => assert.fail() }), { ok: false, reason: "not_configured" });
+  for (const reply of [new Response(null, { status: 500 }), Response.json({})]) assert.equal((await sendInquiryEmail(value, { env: { RESEND_API_KEY: "fixture" }, send: async () => reply })).ok, false);
+  assert.equal((await sendInquiryEmail(value, { env: { RESEND_API_KEY: "fixture" }, send: async () => { throw Error("offline"); } })).ok, false);
 });
 
-test("only an ok reply from Desk counts as saved", async () => {
-  assert.equal((await callDesk("add", {}, { env, send: async () => Response.json({ ok: false, error: "unauthorized" }, { status: 401 }) })).reason, "desk_unauthorized");
-  assert.equal((await callDesk("add", {}, { env, send: async () => new Response("<html>", { status: 500 }) })).reason, "desk_500");
-  assert.equal((await callDesk("add", {}, { env, send: async () => { throw Error("offline"); } })).reason, "desk_unreachable");
+test("ENQUIRY_EMAILS is a comma-separated list, invalid entries dropped", () => {
+  assert.deepEqual(enquiryRecipients({ ENQUIRY_EMAILS: " grow@yenoh.in, A@x.com ,bad, a@x.com" }), ["grow@yenoh.in", "a@x.com"]);
+  assert.deepEqual(enquiryRecipients({}), ["grow@yenoh.in"]);
 });
+

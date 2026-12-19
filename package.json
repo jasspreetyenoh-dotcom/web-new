@@ -12,6 +12,7 @@
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/rapier": "^2.2.0",
+    "@vercel/blob": "^3.0.0",
     "cloudinary": "^2.10.0",
     "dotenv": "^17.4.2",
     "framer-motion": "^12.42.2",

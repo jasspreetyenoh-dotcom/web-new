@@ -1,39 +1,40 @@
 # YENOH contact enquiries
 
-Every enquiry from the contact form on yenoh.in is saved in **Yenoh Desk** (desk.yenoh.in, repo `yenoh-desk`):
+Every enquiry from the contact form on yenoh.in is:
 
-1. stored in Desk's database (Turso), so nothing depends on Vercel's disk,
-2. listed on **yenoh.in/admin** and on Desk's **Enquiries** page (owner only); both read the same records,
-3. emailed to **grow@yenoh.in** by Desk, and the Desk owner gets a bell notification.
+1. saved as a private file in **Vercel Blob** storage (one file per enquiry; nothing on the server's disk),
+2. listed on **yenoh.in/admin**, where you can change its status or delete it,
+3. emailed to **grow@yenoh.in** through Resend (reply-to = the person who sent it).
 
-yenoh.in calls Desk's `/api/enquiries` with a shared secret. If Desk can't be reached, the visitor is told to email
-grow@yenoh.in directly; the form never shows a false "sent".
+The visitor sees "sent" only once the enquiry is stored or has reached the inbox; otherwise they are asked to email grow@yenoh.in directly.
 
-## Vercel settings
+## Vercel settings (yenoh.in project)
 
-**yenoh.in project** (Production, and Preview if you test there):
+1. **Storage → Create → Blob**, name it e.g. `yenoh-enquiries`, and connect it to this project (Production and Preview).
+   Vercel adds `BLOB_READ_WRITE_TOKEN` by itself. Files are written as private, so they can't be opened by URL.
+2. **Settings → Environment Variables**:
 
 | Name | Value |
 | --- | --- |
-| `DESK_API_URL` | `https://desk.yenoh.in` |
-| `ENQUIRY_API_SECRET` | a long random text, 24+ characters (same as on Desk) |
+| `RESEND_API_KEY` | a Resend API key with sending access (yenoh.in verified in Resend) |
+| `YENOH_INQUIRY_FROM` | optional, default `YENOH Website <grow@yenoh.in>` |
+| `ENQUIRY_EMAILS` | optional, comma-separated recipients, default `grow@yenoh.in` |
 | `ADMIN_PASSCODE` / `AUTH_SECRET` | if not already set (8+ / 16+ characters) |
 
-**Desk project**: `ENQUIRY_API_SECRET` (the same text), and for the email `RESEND_API_KEY` + `MAIL_FROM`
-(e.g. `Yenoh <grow@yenoh.in>`, from a domain verified in Resend). Optional `ENQUIRY_NOTIFY_EMAIL` (default grow@yenoh.in).
-
-Mark the secrets as Sensitive, then redeploy both. Merge and deploy Desk first.
+Then redeploy.
 
 ## Test
 
-Send a clearly marked test enquiry on yenoh.in/contact. It should appear on Desk's Enquiries page and on yenoh.in/admin,
-and an email should reach grow@yenoh.in. Change its status in one place and check the other, then delete it from /admin.
+Send a clearly marked test enquiry on yenoh.in/contact. It appears on yenoh.in/admin and an email reaches grow@yenoh.in;
+replying goes to the test address. Change its status, then delete it.
+
+## Later: Yenoh Desk
+
+Sending enquiries to desk.yenoh.in as well is built but parked until Claude has GitHub access to `yenoh-desk`.
 
 ## Development
 
-Without `DESK_API_URL`, `npm run dev` stores enquiries in `data/inquiries.json` (git-ignored; production never writes to disk).
-To try it with Desk, run Desk on port 3100 and set `DESK_API_URL=http://localhost:3100` and the same `ENQUIRY_API_SECRET` in both.
-Tests: `node --test tests/*.test.mjs`.
+Without `BLOB_READ_WRITE_TOKEN`, `npm run dev` stores enquiries in `data/inquiries.json` (git-ignored). Tests: `node --test tests/*.test.mjs`.
 
 Social cards appear only for configured URLs: `NEXT_PUBLIC_YENOH_INSTAGRAM_URL`, `NEXT_PUBLIC_YENOH_FACEBOOK_URL`,
 `NEXT_PUBLIC_YENOH_YOUTUBE_URL`, `NEXT_PUBLIC_YENOH_LINKEDIN_URL`.
