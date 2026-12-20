@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { ENQUIRY_RETRY_MESSAGE } from "./enquirySubmission.mjs";
 
 export const INQUIRY_EMAIL = "grow@yenoh.in";
 const DEFAULT_RECIPIENTS = ["grow@yenoh.in", "workasjaspreet@gmail.com"];
-export const INQUIRY_FALLBACK = "Message not delivered. Please try again.";
+export const INQUIRY_FALLBACK = ENQUIRY_RETRY_MESSAGE;
 
 const MAX_LENGTHS = { name: 120, email: 254, company: 160, phone: 40, budget: 80, message: 5000 };
 const EMAIL_PATTERN = /^[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[^\s@<>(),;:]+$/u;
@@ -106,7 +107,9 @@ export async function sendInquiryEmail(inquiry, { env = process.env, send = fetc
         from: env.YENOH_INQUIRY_FROM?.trim() || "YENOH Website <grow@yenoh.in>",
         to: enquiryRecipients(env),
         reply_to: inquiry.email,
-        subject: "New YENOH website enquiry",
+        subject: inquiry.projectTypes.includes("Join as Creative")
+          ? "New Join as Creative application: " + inquiry.name
+          : "New YENOH website enquiry",
         text,
       }),
       signal: AbortSignal.timeout(10000),

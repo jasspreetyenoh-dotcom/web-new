@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { ENQUIRY_RETRY_MESSAGE, enquiryFailureMessage, hasSavedEnquiry } from "@/utils/enquirySubmission.mjs";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import Link from "next/link";
 import HighlightText from "@/components/HighlightText";
@@ -72,13 +73,13 @@ export default function ContactPage() {
         body: JSON.stringify(form)
       });
       const data = await res.json();
-      if (res.status === 201 && data.success && data.id) {
+      if (hasSavedEnquiry(res, data)) {
         setSubmitted(true);
       } else {
-        setErrorMsg(((res.status === 400 || res.status === 413) && data.error) || "Message not delivered. Please try again.");
+        setErrorMsg(enquiryFailureMessage(res, data));
       }
     } catch {
-      setErrorMsg("Message not delivered. Please try again.");
+      setErrorMsg(ENQUIRY_RETRY_MESSAGE);
     } finally {
       setSubmitting(false);
     }

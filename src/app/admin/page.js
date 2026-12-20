@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { isCreativeApplication } from "@/utils/enquirySubmission.mjs";
 import { 
   VscLock, 
   VscSearch, 
@@ -417,10 +418,11 @@ export default function AdminPage() {
 
   // Filtered Inquiries
   const filteredInquiries = inquiries.filter(inq => {
-    const matchesSearch = (inq.name || "").toLowerCase().includes(inquirySearch.toLowerCase()) ||
-                          (inq.email || "").toLowerCase().includes(inquirySearch.toLowerCase()) ||
-                          (inq.company || "").toLowerCase().includes(inquirySearch.toLowerCase()) ||
-                          (inq.phone || "").toLowerCase().includes(inquirySearch.toLowerCase());
+    const search = inquirySearch.trim().toLowerCase();
+    const applicationLabel = isCreativeApplication(inq) ? "creative application" : "";
+    const matchesSearch = [inq.name, inq.email, inq.company, inq.phone, applicationLabel,
+      ...(Array.isArray(inq.projectTypes) ? inq.projectTypes : []),
+    ].some(value => String(value || "").toLowerCase().includes(search));
     const matchesStatus = inquiryStatusFilter === "all" ? true : inq.status === inquiryStatusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -998,6 +1000,11 @@ export default function AdminPage() {
                           <h3 style={{ fontFamily: "var(--font-headings)", fontWeight: 900, fontSize: "18px", margin: 0, textTransform: "uppercase", letterSpacing: "-0.01em" }}>
                             {inq.name}
                           </h3>
+                          {isCreativeApplication(inq) && (
+                            <span style={{ padding: "2px 8px", borderRadius: "6px", background: "#FFF3CC", color: "#624200", fontSize: "11px", fontWeight: 800 }}>
+                              Creative application
+                            </span>
+                          )}
                           {inq.company && (
                             <span style={{
                               padding: "2px 8px",

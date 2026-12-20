@@ -7,6 +7,7 @@ import vm from "node:vm";
 import { createInquiryHandlers } from "../src/utils/inquiryHandlers.mjs";
 import { localStore, sheetStore, enquiryStore, combineStores } from "../src/utils/enquiryBackends.mjs";
 import { createBlobStore } from "../src/utils/inquiryStore.js";
+import { JOIN_CREATIVE_TYPE, ENQUIRY_RETRY_MESSAGE, enquiryFailureMessage, hasSavedEnquiry, isCreativeApplication } from "../src/utils/enquirySubmission.mjs";
 
 const sample = { name:"Synthetic QA",email:"test@example.invalid",message:"Test only" };
 const route = "https://example.invalid/api/inquiries";
@@ -149,5 +150,36 @@ test("Admin fails closed without configured authentication",async()=>{
     assert.equal(good.authConfigured,true);assert.equal(good.verifySignedToken(good.generateSignedToken()),true);
   }finally{
     for(const [k,v] of Object.entries({ADMIN_PASSCODE:previous[0],AUTH_SECRET:previous[1]}))if(v===undefined)delete process.env[k];else process.env[k]=v;
+  }
+});
+
+test("both forms require a durable receipt and otherwise show the same retry message",()=>{
+  assert.equal(hasSavedEnquiry({status:201},{success:true,id:"inq_saved"}),true);
+  for(const [status,data] of [[201,{success:true}],[201,{success:true,id:123}],[200,{success:true,id:"inq_saved"}],[503,{success:false}],[502,undefined]]) {
+    assert.equal(hasSavedEnquiry({status},data),false);
+    assert.equal(enquiryFailureMessage({status},data),ENQUIRY_RETRY_MESSAGE);
+  }
+  assert.equal(enquiryFailureMessage({status:400},{error:"A valid email address is required."}),"A valid email address is required.");
+});
+
+test("ordinary Contact and Join as Creative records survive a new Admin handler, and only the application is tagged",async()=>{
+  const application={...sample,name:"Synthetic applicant",company:"Join as Creative — Video Editor",phone:"+910000000000",projectTypes:[JOIN_CREATIVE_TYPE,"Freelance"],message:"JOIN AS CREATIVE — application\nRoles: Video Editor\nPortfolio: https://example.invalid/portfolio"};
+  for(const providers of [{sheet:sheetFixture().store},{blob:blobFixture().store}]) {
+    const getStore=()=>combineStores(providers);
+    const submit=createInquiryHandlers({getStore});
+    const contactRes=await submit.POST(req("POST",{...sample,projectTypes:["Website Design"]}));
+    const applicationRes=await submit.POST(req("POST",application));
+    const contactReceipt=await contactRes.json(), appReceipt=await applicationRes.json();
+    assert.ok(hasSavedEnquiry(contactRes,contactReceipt));
+    assert.ok(hasSavedEnquiry(applicationRes,appReceipt));
+    assert.notEqual(contactReceipt.id,appReceipt.id);
+    const freshAdmin=createInquiryHandlers({getStore,authorized:async()=>true});
+    const list=(await(await freshAdmin.GET()).json()).inquiries;
+    assert.equal(list.length,2);
+    const restoredApplication=list.find(row=>row.id===appReceipt.id), restoredContact=list.find(row=>row.id===contactReceipt.id);
+    assert.equal(isCreativeApplication(restoredApplication),true);
+    assert.equal(isCreativeApplication(restoredContact),false);
+    assert.deepEqual(restoredApplication.projectTypes,application.projectTypes);
+    assert.equal(restoredApplication.message,application.message);
   }
 });
