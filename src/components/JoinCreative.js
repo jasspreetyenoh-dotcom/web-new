@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { animate } from "framer-motion";
 
 const ROLES = [
   "Video Editor",
@@ -27,6 +28,11 @@ export default function JoinCreative({ visible = true }) {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const linkRef = useRef(null);
+  const overlayRef = useRef(null);
+  const cardRef = useRef(null);
+  const innerRef = useRef(null);
+  const closingRef = useRef(false);
 
   // Shareable link: yenoh.in/#join opens the form directly.
   useEffect(() => {
@@ -47,9 +53,60 @@ export default function JoinCreative({ visible = true }) {
     };
   }, [open]);
 
-  function close() {
-    setOpen(false);
+  // Where the card must sit/scale so it looks like the "Join as Creative" text.
+  function textShape() {
+    const card = cardRef.current?.getBoundingClientRect();
+    const link = linkRef.current?.getBoundingClientRect();
+    if (!card || !link || !link.width) return { x: 0, y: 40, scaleX: 0.6, scaleY: 0.6 };
+    return {
+      x: link.left + link.width / 2 - (card.left + card.width / 2),
+      y: link.top + link.height / 2 - (card.top + card.height / 2),
+      scaleX: Math.max(link.width / card.width, 0.05),
+      scaleY: Math.max(link.height / card.height, 0.02),
+    };
+  }
+
+  const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Open: the card grows out of the text, stretching wide first, then tall,
+  // with a soft spring so it settles instead of snapping.
+  useLayoutEffect(() => {
+    if (!open || !cardRef.current) return;
+    closingRef.current = false;
+    const card = cardRef.current;
+    const from = textShape();
+    animate(overlayRef.current, { opacity: [0, 1] }, { duration: 0.35, ease: "easeOut" });
+    if (calm()) {
+      animate(card, { opacity: [0, 1] }, { duration: 0.2 });
+      return;
+    }
+    animate(card, { opacity: [0, 1] }, { duration: 0.12 });
+    animate(card, { x: [from.x, 0], y: [from.y, 0] }, { type: "spring", stiffness: 170, damping: 22, mass: 0.9 });
+    animate(card, { scaleX: [from.scaleX, 1] }, { type: "spring", stiffness: 190, damping: 20 });
+    animate(card, { scaleY: [from.scaleY, 1] }, { type: "spring", stiffness: 150, damping: 21, delay: 0.06 });
+    animate(card, { borderRadius: ["40px", "18px"] }, { duration: 0.5, ease: "easeOut" });
+    animate(innerRef.current, { opacity: [0, 1], y: [8, 0] }, { duration: 0.3, delay: 0.22, ease: "easeOut" });
+  }, [open]);
+
+  // Close: content fades, then the card squeezes flat and slides back into the text.
+  async function close() {
+    if (closingRef.current) return;
+    closingRef.current = true;
     if (window.location.hash === "#join") history.replaceState(null, "", window.location.pathname + window.location.search);
+    const card = cardRef.current;
+    if (card && !calm()) {
+      const to = textShape();
+      const ease = [0.65, 0, 0.35, 1];
+      animate(innerRef.current, { opacity: 0 }, { duration: 0.12 });
+      animate(overlayRef.current, { opacity: 0 }, { duration: 0.4, delay: 0.08 });
+      animate(card, { scaleY: to.scaleY }, { duration: 0.32, ease });
+      animate(card, { scaleX: to.scaleX, borderRadius: "40px" }, { duration: 0.38, delay: 0.06, ease });
+      await animate(card, { x: to.x, y: to.y }, { duration: 0.4, delay: 0.04, ease });
+      await animate(card, { opacity: 0 }, { duration: 0.08 });
+    } else if (overlayRef.current) {
+      await animate(overlayRef.current, { opacity: 0 }, { duration: 0.2 });
+    }
+    setOpen(false);
   }
 
   // Opening again after a sent application starts a fresh form.
@@ -108,7 +165,7 @@ export default function JoinCreative({ visible = true }) {
   return (
     <>
       <div className="join-creative-wrap" style={{ opacity: visible ? 1 : 0, pointerEvents: visible ? "auto" : "none" }}>
-        <button type="button" className="join-creative-link" onClick={openForm}>
+        <button type="button" ref={linkRef} className={"join-creative-link" + (open ? " is-open" : "")} onClick={openForm}>
           Join as Creative →
           <svg className="join-creative-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
             <path d="M3 6 C 30 3, 65 8, 97 4" />
@@ -117,9 +174,10 @@ export default function JoinCreative({ visible = true }) {
       </div>
 
       {open && (
-        <div className="jc-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-          <div className="jc-card" role="dialog" aria-modal="true" aria-labelledby="jc-title">
+        <div className="jc-overlay" ref={overlayRef} style={{ opacity: 0 }} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+          <div className="jc-card" ref={cardRef} style={{ opacity: 0 }} role="dialog" aria-modal="true" aria-labelledby="jc-title">
             <button type="button" className="jc-close" onClick={close} aria-label="Close">×</button>
+            <div ref={innerRef}>
 
             {done ? (
               <div className="jc-done">
@@ -184,6 +242,7 @@ export default function JoinCreative({ visible = true }) {
                 </button>
               </form>
             )}
+            </div>
           </div>
         </div>
       )}
