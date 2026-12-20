@@ -108,7 +108,9 @@ export async function sendInquiryEmail(inquiry, { env = process.env, send = fetc
         from: env.YENOH_INQUIRY_FROM?.trim() || "YENOH Website <grow@yenoh.in>",
         to: enquiryRecipients(env),
         reply_to: inquiry.email,
-        subject: "New YENOH website enquiry",
+        subject: inquiry.projectTypes.includes("Join as Creative")
+          ? "New Join as Creative application: " + inquiry.name
+          : "New YENOH website enquiry",
         text,
       }),
       signal: AbortSignal.timeout(10000),

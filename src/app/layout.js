@@ -1,4 +1,4 @@
-import { Inter } from "next/font/google";
+import { Caveat, Inter } from "next/font/google";
 import GlobalDock from "@/components/GlobalDock";
 import ClickSpark from "@/components/ClickSpark";
 import { SITE_URL } from "@/lib/marketingMetadata";
@@ -10,6 +10,13 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+// Handwritten font for small "running" text accents (e.g. Join as Creative).
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600"],
+  variable: "--font-script",
+});
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: "YENOH | We Build Brands That Grow",
@@ -18,7 +25,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable}`}>
+    <html lang="en" className={`${inter.variable} ${caveat.variable}`}>
       <body>
         <ClickSpark sparkColor="#F6C000" sparkSize={3} sparkRadius={14} sparkCount={6} duration={385}>
           {children}
