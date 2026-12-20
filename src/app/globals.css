@@ -2982,6 +2982,9 @@ body.modal-open [class*="Dock"] {
   transition: color 0.2s ease;
 }
 .join-creative-link:hover { color: var(--ink); }
+/* The text "goes into" the form while it is open, and comes back after. */
+.join-creative-link { transition: color 0.2s ease, opacity 0.25s ease; }
+.join-creative-link.is-open { opacity: 0; }
 .join-creative-line {
   position: absolute;
   left: 0;
@@ -3015,6 +3018,8 @@ body.modal-open [class*="Dock"] {
 }
 .jc-card {
   position: relative;
+  will-change: transform;
+  transform-origin: center center;
   width: 100%;
   max-width: 640px;
   background: var(--paper);
