@@ -6,6 +6,7 @@ import BlurText from "./BlurText";
 import HighlightText from "./HighlightText";
 import ScrollCrayonLine from "./ScrollCrayonLine";
 import fullLogo from "@/app/full logo.png";
+import JoinCreative from "./JoinCreative";
 
 export default function Hero({ startTrigger }) {
   const containerVariants = {
@@ -42,6 +43,9 @@ export default function Hero({ startTrigger }) {
           <img src={fullLogo.src} alt="YENOH Logo" style={{ height: "40px", width: "auto" }} />
         </a>
       </div>
+
+      {/* "Join as Creative" button at the top-right, opens the hiring form */}
+      <JoinCreative visible={startTrigger} />
 
       {/* Decorative crayon curves at hero background */}
       {startTrigger && (
