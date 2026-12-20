@@ -18,7 +18,7 @@ const EXPERIENCE = ["Fresher", "Less than 1 year", "1–3 years", "3+ years"];
 
 const EMPTY = { name: "", email: "", phone: "", city: "", roles: [], workType: "", experience: "", portfolio: "", about: "", website: "" };
 
-// "Join as Creative" sticker button + application form.
+// "Join as Creative" handwritten text link + application form.
 // The form is sent through the same enquiry pipeline (Google Sheet, emails,
 // admin page), marked "Join as Creative" so the team can tell it apart.
 export default function JoinCreative({ visible = true }) {
@@ -108,8 +108,11 @@ export default function JoinCreative({ visible = true }) {
   return (
     <>
       <div className="join-creative-wrap" style={{ opacity: visible ? 1 : 0, pointerEvents: visible ? "auto" : "none" }}>
-        <button type="button" className="btn-sm join-creative-btn" onClick={openForm}>
-          <span aria-hidden="true">✦</span> Join as Creative
+        <button type="button" className="join-creative-link" onClick={openForm}>
+          Join as Creative →
+          <svg className="join-creative-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 6 C 30 3, 65 8, 97 4" />
+          </svg>
         </button>
       </div>
 

@@ -2963,12 +2963,44 @@ body.modal-open [class*="Dock"] {
 /* ---------------- JOIN AS CREATIVE (hero top-right + form) ---------------- */
 .join-creative-wrap {
   position: absolute;
-  top: 40px;
-  right: 40px;
+  top: 46px;
+  right: 48px;
   z-index: 50;
   transition: opacity 0.8s ease;
 }
-.join-creative-btn span { font-size: 15px; line-height: 1; }
+.join-creative-link {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  cursor: pointer;
+  font-family: var(--font-script), cursive;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink-70);
+  transition: color 0.2s ease;
+}
+.join-creative-link:hover { color: var(--ink); }
+.join-creative-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 7px;
+  overflow: visible;
+  pointer-events: none;
+}
+.join-creative-line path {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+.join-creative-link:hover .join-creative-line path { opacity: 1; }
 .jc-overlay {
   position: fixed;
   inset: 0;
@@ -3101,7 +3133,7 @@ body.modal-open [class*="Dock"] {
 .jc-done p { color: var(--ink-70); margin: 0 auto 20px; max-width: 420px; }
 @media (max-width: 768px) {
   .join-creative-wrap { top: 20px; right: 16px; }
-  .join-creative-btn { padding: 8px 14px; font-size: 12.5px; }
+  .join-creative-link { font-size: 20px; }
 }
 @media (max-width: 560px) {
   .jc-row { grid-template-columns: 1fr; }
