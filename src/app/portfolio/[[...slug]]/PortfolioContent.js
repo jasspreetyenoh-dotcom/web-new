@@ -9,33 +9,13 @@ import VentureWork from "@/components/VentureWork";
 import TabbedGallery from "@/components/TabbedGallery";
 import PresentationMode from "@/components/PresentationMode";
 import BlurText from "@/components/BlurText";
-import { VscClose, VscArrowLeft, VscArrowRight, VscArrowDown, VscPlay, VscHeart, VscComment, VscRocket, VscFlame, VscEye, VscBookmark, VscTools } from "react-icons/vsc";
+import { VscClose, VscArrowLeft, VscArrowRight, VscPlay, VscHeart, VscComment, VscRocket, VscFlame, VscEye, VscBookmark, VscTools } from "react-icons/vsc";
 import IntroLoader from "@/components/IntroLoader";
 import fullLogo from "../../full logo.png";
 
 const MotionLink = motion.create(Link);
 
-const ACCURATE_COLORS = {
-  "punjab-immigration": "#F6C000",       // Vibrant Gold Yellow (Punjab Immigration)
-  "dolma-aunti-momos": "#DC2626",        // Rich Crimson Red (Dolma Aunti)
-  "chaat-king-india": "#16A34A",         // Rich Emerald Green (Chaat King)
-  "samarth-academy": "#B91C1C",          // Deep Rose Crimson Red (Smarth)
-  "learnmatics": "#0891B2",              // Rich Dark Cyan (Learnmatic)
-  "books-route": "#15803D",              // Rich Plant Green (Books Route)
-  "dsidein": "#0284C7",                  // Rich Cobalt Blue (Dside In)
-  "bds-blossoms": "#DB2777",             // Vibrant Deep Pink (BDS Blossoms)
-  "first-drive": "#991B1B",              // Darker Burgundy Red (First Drive)
-  "yug-chintak": "#78350F",              // Darker Warm Coffee Brown (Yug Chintak)
-  "elect-punjab": "#047857",             // Deep Forest Green (Elect Punjab)
-  "harman-sekhon": "#EA580C",            // Rich Deep Orange (Harman Sekhon)
-  "advocate-amarjeet-singh": "#1E3A8A",  // Deep Navy Blue (Adv Amajit Singh)
-  "biinaii-studios": "#831843",          // Dark Plum Maroon (Biinaii)
-  "political-pr-projects": "#475569",    // Dark Slate Grey (Political pages)
-  "bellario-bespoke": "#632425",         // Deep Tailoring Maroon (Bellario Bespoke)
-  "knduct": "#18181B",                   // Midnight Onyx & Amber (Knduct - Homegrown)
-  "pigeon": "#00593B",                   // Forest Emerald Green (Pigeon - Homegrown)
-  "the-originals": "#1C1917"             // Espresso Charcoal Black (The Originals)
-};
+import PortfolioIndex from "./PortfolioIndex";
 
 function ClientLogo({ project, size = "large" }) {
   const [imgError, setImgError] = useState(false);
@@ -121,7 +101,7 @@ export default function PortfolioContent({ slug }) {
 
     document.body.classList.add("modal-open");
     function onKeyDown(event) {
-      if (event.key === "Escape" && !event.defaultPrevented) {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open], [data-gallery-viewer]")) {
         router.push("/portfolio");
       }
     }
@@ -211,215 +191,7 @@ export default function PortfolioContent({ slug }) {
       {/* ── IMMERSIVE VIEW ── */}
       <AnimatePresence mode="wait">
         {!activeProject ? (
-          <motion.main key="shelf" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-            {/* Shelf Intro */}
-            <section className="portfolio-header" style={{ padding: "160px 40px 100px", textAlign: "center", maxWidth: "900px", margin: "0 auto", position: "relative", zIndex: 10 }}>
-              <h1 aria-label="Portfolio" className="portfolio-title" style={{ fontFamily: "var(--font-headings)", fontSize: "clamp(36px, 6vw, 72px)", fontWeight: 900, textTransform: "uppercase", lineHeight: 1 }}>
-                Port<span style={{ position: "relative" }}>folio
-                  <svg viewBox="0 0 200 20" style={{ position: "absolute", bottom: "-10px", left: 0, width: "100%", height: "20px", pointerEvents: "none" }}>
-                    <path d="M5 15 Q 50 5, 100 10 T 195 15" fill="none" stroke="var(--yellow)" strokeWidth="6" strokeLinecap="round" />
-                  </svg>
-                </span>
-              </h1>
-              <p className="portfolio-p" style={{ fontSize: "20px", color: "var(--ink-70)", maxWidth: "600px", margin: "32px auto 0", lineHeight: 1.6 }}>
-                A collection of brands we&apos;ve helped grow through strategy, creativity, marketing, and technology.
-              </p>
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ repeat: Infinity, duration: 2 }}
-                style={{ marginTop: "60px", color: "var(--ink-45)", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}
-              >
-                <VscArrowDown size={18} /> Scroll
-              </motion.div>
-            </section>
-
-            {/* The Shelf */}
-            {/* The Shelf Grid */}
-            <div className="portfolio-grid" style={{ paddingBottom: "140px" }}>
-              <style>{`
-                .portfolio-grid {
-                  display: grid;
-                  grid-template-columns: repeat(4, 1fr);
-                  gap: 24px;
-                  max-width: 1600px;
-                  margin: 0 auto;
-                  padding: 0 40px;
-                }
-                @media (max-width: 1400px) {
-                  .portfolio-grid { grid-template-columns: repeat(3, 1fr); }
-                }
-                @media (max-width: 1024px) {
-                  .portfolio-grid { grid-template-columns: repeat(2, 1fr); }
-                }
-                @media (max-width: 768px) {
-                  .portfolio-grid { grid-template-columns: 1fr; padding: 0 20px; }
-                }
-
-                .shelf-cover {
-                  display: flex;
-                  flex-direction: column;
-                  min-height: 440px;
-                  border-radius: 24px;
-                  border: 2.5px solid var(--ink);
-                  box-shadow: 4px 6px 0 var(--ink);
-                  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-                  cursor: pointer;
-                  overflow: hidden;
-                  position: relative;
-                }
-                .shelf-cover:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
-                .shelf-cover:hover { transform: translateY(-6px); box-shadow: 8px 10px 0 var(--ink) !important; }
-                .shelf-overlay {
-                  padding: 32px 24px;
-                  flex: 1;
-                  display: flex;
-                  flex-direction: column;
-                  justify-content: space-between;
-                  background: transparent;
-                }
-                .shelf-overlay h2 { font-size: clamp(24px, 2vw, 32px); margin-bottom: 12px; }
-                .shelf-overlay p { font-size: 14px; line-height: 1.5; margin-bottom: 24px; }
-                .shelf-deliverable-chip {
-                  font-size: 11px;
-                  padding: 6px 12px;
-                  border-radius: 100px;
-                }
-                .shelf-btn-action {
-                  background: #FFFFFF !important;
-                  color: var(--ink) !important;
-                  border: 2px solid var(--ink) !important;
-                  box-shadow: 3px 3.5px 0 var(--ink) !important;
-                  font-weight: 900 !important;
-                  font-family: var(--font-headings);
-                  width: 100%;
-                  justify-content: center;
-                  padding: 12px 24px;
-                  font-size: 13.5px;
-                  text-transform: uppercase;
-                  display: inline-flex;
-                  align-items: center;
-                  gap: 10px;
-                  border-radius: 100px;
-                }
-                .shelf-btn-action svg { stroke: var(--ink) !important; color: var(--ink) !important; transition: transform 0.3s ease; }
-                .shelf-cover:hover .shelf-btn-action { background: var(--yellow) !important; transform: scale(1.02); }
-                .shelf-cover:hover .shelf-btn-action svg { transform: translateX(4px); }
-                .shelf-mobile-header { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 16px; }
-                .shelf-mobile-industry {
-                  font-family: var(--font-headings);
-                  font-weight: 700;
-                  font-size: 11px;
-                  text-transform: uppercase;
-                  letter-spacing: 0.12em;
-                }
-              `}</style>
-
-              {ALL_PROJECTS.map((project) => (
-                <div key={project.id}>
-                  <MotionLink
-                    href={`/portfolio/${project.slug}`}
-                    prefetch={false}
-                    aria-label={`View ${project.name} case study`}
-                    layoutId={`project-container-${project.id}`}
-                    className="shelf-cover"
-                    style={{
-                      background: "#FFFFFF",
-                      textDecoration: "none",
-                      "--proj-text-color": "var(--ink)",
-                      "--proj-subtext-color": "var(--ink-70)",
-                      "--proj-accent": ACCURATE_COLORS[project.id] || project.color || "#F6C000",
-                      "--proj-chip-bg": ACCURATE_COLORS[project.id] || project.color || "#F6C000",
-                      "--proj-chip-color": "#FFFFFF",
-                      "--proj-chip-border": "transparent"
-                    }}
-                  >
-                    <div className="shelf-overlay">
-                      <div>
-                        {/* Industry Header */}
-                        <div className="shelf-mobile-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                          {project.isHomegrown ? (
-                            <span style={{
-                              background: "var(--yellow)",
-                              color: "var(--ink)",
-                              fontFamily: "var(--font-headings)",
-                              fontWeight: 900,
-                              fontSize: "10.5px",
-                              padding: "3px 10px",
-                              borderRadius: "100px",
-                              border: "1.5px solid var(--ink)",
-                              boxShadow: "1.5px 2px 0 var(--ink)",
-                              textTransform: "uppercase",
-                              letterSpacing: "0.08em",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "5px"
-                            }}>
-                              ✦ Homegrown Brand
-                            </span>
-                          ) : <span />}
-                          <span className="shelf-mobile-industry" style={{ color: "var(--proj-subtext-color)" }}>{project.industry}</span>
-                        </div>
-
-                        {/* Client Logo */}
-                        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
-                          {project.logo || project.cardImage ? (
-                            <div style={{
-                              width: project.cardImage ? "80px" : "56px", height: "56px", borderRadius: project.cardImage ? "10px" : "50%",
-                              background: "#FFFFFF", border: "2.5px solid var(--ink)", boxShadow: "2.5px 3px 0 var(--ink)",
-                              display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0
-                            }}>
-                              <img src={project.logo || project.cardImage} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                            </div>
-                          ) : (
-                            <div style={{
-                              width: "56px", height: "56px", borderRadius: "50%",
-                              background: "#FFFFFF", border: "2.5px solid var(--ink)", boxShadow: "2.5px 3px 0 var(--ink)",
-                              display: "inline-flex", alignItems: "center", justifyContent: "center",
-                              fontFamily: "var(--font-headings)", fontWeight: 900, fontSize: "18px", color: "var(--ink)",
-                              textTransform: "uppercase", flexShrink: 0
-                            }}>
-                              {project.name.charAt(0)}
-                            </div>
-                          )}
-
-                          <span style={{ fontFamily: "var(--font-headings)", fontWeight: 700, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--proj-subtext-color)" }}>
-                            {project.category || "Case Study"}
-                          </span>
-                        </div>
-
-                        <motion.h2 layoutId={`project-title-${project.id}`} style={{ fontFamily: "var(--font-headings)", fontWeight: 900, textTransform: "uppercase", color: "var(--proj-text-color)", lineHeight: 0.95, maxWidth: "600px" }}>
-                          {project.name}
-                        </motion.h2>
-
-                        <p style={{ color: "var(--proj-subtext-color)", maxWidth: "520px" }}>
-                          {project.summary}
-                        </p>
-                      </div>
-
-                      <div>
-                        {/* Deliverables Tags */}
-                        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "28px" }}>
-                          {project.services.slice(0, 4).map(s => (
-                            <div key={s} className="shelf-deliverable-chip" style={{
-                              background: "var(--proj-chip-bg)", color: "var(--proj-chip-color)",
-                              border: "1.5px solid var(--proj-chip-border)", boxShadow: "1.5px 2px 0 var(--ink)",
-                              fontFamily: "var(--font-headings)", fontWeight: 700, textTransform: "uppercase"
-                            }}>
-                              {s}
-                            </div>
-                          ))}
-                        </div>
-
-                        <span aria-hidden="true" className="shelf-btn-action">
-                          View Case Study <VscArrowRight size={18} />
-                        </span>
-                      </div>
-                    </div>
-                  </MotionLink>
-                </div>
-              ))}
-            </div>
-          </motion.main>
+          <PortfolioIndex key="shelf" projects={ALL_PROJECTS} ready={contentReady} />
         ) : (
           <motion.main key={activeProject.id} style={{ position: "relative", zIndex: 200, background: "var(--paper)", minHeight: "100vh" }}>
 

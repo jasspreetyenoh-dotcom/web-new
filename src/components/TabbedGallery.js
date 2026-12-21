@@ -1181,7 +1181,7 @@ export default function TabbedGallery({ gallery = [] }) {
       {/* ── FULLSCREEN LIGHTBOX MODAL (Z-INDEX 999999 - COVERS GLOBAL DOCK) ── */}
       <AnimatePresence>
         {activeMedia && (
-          <motion.div
+          <motion.div data-gallery-viewer=""
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
