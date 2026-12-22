@@ -44,3 +44,6 @@ public/projects/
 UPDATED DATA/
 src/components/Untitled*.txt
 data/inquiries.json
+
+# local dev enquiries
+/data/inquiries.json
