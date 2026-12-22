@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate } from "framer-motion";
+import { ENQUIRY_RETRY_MESSAGE, JOIN_CREATIVE_TYPE, enquiryFailureMessage, hasSavedEnquiry } from "@/utils/enquirySubmission.mjs";
 
 const ROLES = [
   "Video Editor",
@@ -20,8 +21,8 @@ const EXPERIENCE = ["Fresher", "Less than 1 year", "1–3 years", "3+ years"];
 const EMPTY = { name: "", email: "", phone: "", city: "", roles: [], workType: "", experience: "", portfolio: "", about: "", website: "" };
 
 // "Join as Creative" handwritten text link + application form.
-// The form is sent through the same enquiry pipeline (Google Sheet, emails,
-// admin page), marked "Join as Creative" so the team can tell it apart.
+// The form uses the same durable enquiry store as Contact, marked "Join as Creative"
+// so the team can tell applications apart in Admin.
 export default function JoinCreative({ visible = true }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
@@ -146,17 +147,17 @@ export default function JoinCreative({ visible = true }) {
           email: form.email,
           phone: form.phone,
           company: ("Join as Creative — " + form.roles.join(", ")).slice(0, 160),
-          projectTypes: ["Join as Creative", form.workType],
+          projectTypes: [JOIN_CREATIVE_TYPE, form.workType],
           budget: "",
           message,
           website: form.website,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) setDone(true);
-      else setError(data.error || "Couldn't send. Please try again.");
+      if (hasSavedEnquiry(res, data)) setDone(true);
+      else setError(enquiryFailureMessage(res, data));
     } catch {
-      setError("Network error. Please try again, or email grow@yenoh.in.");
+      setError(ENQUIRY_RETRY_MESSAGE);
     } finally {
       setSending(false);
     }

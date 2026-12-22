@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { ENQUIRY_RETRY_MESSAGE, enquiryFailureMessage, hasSavedEnquiry } from "@/utils/enquirySubmission.mjs";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import Link from "next/link";
 import HighlightText from "@/components/HighlightText";
@@ -72,14 +73,13 @@ export default function ContactPage() {
         body: JSON.stringify(form)
       });
       const data = await res.json();
-      if (res.ok && data.success && data.id) {
+      if (hasSavedEnquiry(res, data)) {
         setSubmitted(true);
       } else {
-        setErrorMsg(data.error || "Failed to submit. Please try again.");
+        setErrorMsg(enquiryFailureMessage(res, data));
       }
-    } catch (err) {
-      console.error(err);
-      setErrorMsg("Network error. Please try again or reach out to grow@yenoh.in directly.");
+    } catch {
+      setErrorMsg(ENQUIRY_RETRY_MESSAGE);
     } finally {
       setSubmitting(false);
     }
@@ -1111,10 +1111,10 @@ function SuccessState() {
         ✓
       </motion.div>
       <h2 style={{ fontFamily: "var(--font-headings)", fontWeight: 900, fontSize: "clamp(40px, 6vw, 80px)", textTransform: "uppercase", letterSpacing: "-0.02em", marginBottom: 24 }}>
-        <HighlightText delay={0.4}>Message Sent!</HighlightText>
+        <HighlightText delay={0.4}>Your form has been submitted.</HighlightText>
       </h2>
       <p style={{ fontSize: "clamp(18px, 2vw, 24px)", color: "var(--ink-70)", lineHeight: 1.6, marginBottom: 48 }}>
-        Thanks for reaching out. Your enquiry has been sent to the YENOH team.
+        Thanks for reaching out. The YENOH team has received your enquiry.
       </p>
       <Link href="/" className="btn-sm" style={{ padding: "12px 28px", fontSize: "14px" }}>
         Back to Home ←
