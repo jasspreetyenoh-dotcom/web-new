@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
 import { isAuthorized } from "@/utils/adminAuth";
-import { INQUIRY_FALLBACK, callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sheetConfigured } from "@/utils/inquiries.mjs";
+import { INQUIRY_FALLBACK, callSheet, deskConfigured, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sendInquiryToDesk, sheetConfigured } from "@/utils/inquiries.mjs";
 
 import { addInquiry, changeInquiry, hasBlobStorage, listInquiries } from "@/utils/inquiryStore";
 
@@ -89,10 +89,14 @@ export async function POST(request) {
   const sheetReady = sheetConfigured();
   const unavailable = () => NextResponse.json({ success: false, error: INQUIRY_FALLBACK }, { status: 503 });
   if (sheetReady || hasBlobStorage() || inquiryMode(process.env) === "email") {
-    const [sheet, email] = await Promise.all([
+    const [sheet, email, desk] = await Promise.all([
       sheetReady && callSheet("add", { inquiry, recipients: enquiryRecipients(), sendEmail: !resendReady }),
       resendReady && sendInquiryEmail(inquiry),
+      sendInquiryToDesk(inquiry),
     ]);
+    if (deskConfigured() && !desk.ok && desk.reason !== "not_a_lead") {
+      console.error("Enquiry not added to Desk:", desk.reason);
+    }
     // Keep the Sheet authoritative when it accepts a lead. Otherwise store a
     // separate private object so simultaneous submissions cannot overwrite it.
     if (!sheet?.ok && hasBlobStorage()) {
@@ -100,9 +104,9 @@ export async function POST(request) {
         await addInquiry(inquiry);
       } catch (error) {
         console.error("Private enquiry storage unavailable", error.name);
-        if (!email?.ok) return unavailable();
+        if (!email?.ok && !desk.ok) return unavailable();
       }
-    } else if (!sheet?.ok && !email?.ok) {
+    } else if (!sheet?.ok && !email?.ok && !desk.ok) {
       return unavailable();
     }
   } else {

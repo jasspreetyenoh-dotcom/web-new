@@ -74,6 +74,31 @@ export async function callSheet(action, payload = {}, { env = process.env, send 
   }
 }
 
+// Yenoh Desk keeps the team's sales leads. LEADS_SECRET must match the one set on the Desk project.
+export function deskConfigured(env = process.env) {
+  return Boolean(env.LEADS_SECRET?.trim());
+}
+
+// Adds a client enquiry to the Leads page in Desk. Job applications are not sales leads, so they stay here.
+export async function sendInquiryToDesk(inquiry, { env = process.env, send = fetch } = {}) {
+  if (!deskConfigured(env)) return { ok: false, reason: "not_configured" };
+  if (inquiry.projectTypes.includes("Join as Creative")) return { ok: false, reason: "not_a_lead" };
+  const desk = (env.DESK_URL?.trim() || "https://desk.yenoh.in").replace(/\/+$/, "");
+  try {
+    const response = await send(desk + "/api/leads", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + env.LEADS_SECRET.trim(), "Content-Type": "application/json" },
+      body: JSON.stringify({ inquiry }),
+      signal: AbortSignal.timeout(10000),
+      cache: "no-store",
+    });
+    const data = response.ok ? await response.json().catch(() => null) : null;
+    return data?.ok ? { ok: true } : { ok: false, reason: "desk_" + response.status };
+  } catch {
+    return { ok: false, reason: "desk_unreachable" };
+  }
+}
+
 export function inquiryMode(env) {
   // A production local file is only supported on a host with an explicitly mounted volume.
   if (env.VERCEL === "1") return "email";

@@ -8,3 +8,5 @@ Production sends enquiries to grow@yenoh.in. The sender's address is used only a
 4. Missing configuration or provider failure returns a friendly message with the direct email address, rather than a false success.
 
 Run the non-sending fixtures with node --test tests/inquiries.test.mjs. Development keeps the file workflow. A different production host can opt into file-only storage via YENOH_INQUIRY_MODE=file and YENOH_INQUIRY_DATA_DIR pointed at a mounted durable volume.
+
+Client enquiries are also added to the Leads page in Yenoh Desk when LEADS_SECRET is set here and on the Desk project (the same value). "Join as Creative" applications are not sent to Desk. If Desk cannot be reached, the enquiry is still saved and emailed as above, and the reason is written to the Vercel logs.
