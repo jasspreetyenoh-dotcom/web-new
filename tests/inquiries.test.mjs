@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail } from "../src/utils/inquiries.mjs";
+import { callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sendInquiryToDesk } from "../src/utils/inquiries.mjs";
 
 const sample = { name: " Demo Name ", email: "Demo@example.com", company: "Example", projectTypes: ["Website Design", "Website Design"], message: "Pilot project" };
 
@@ -60,4 +60,23 @@ test("sheet calls send the secret and only report success on ok", async () => {
   const ok = await callSheet("list", {}, { env, send: async (url, req) => { assert.equal(JSON.parse(req.body).secret, "s"); return Response.json({ ok: true, inquiries: [] }); } });
   assert.equal(ok.ok, true);
   assert.equal((await callSheet("list", {}, { env, send: async () => Response.json({ ok: false, error: "bad" }) })).ok, false);
+});
+
+test("sends client enquiries to Desk with the secret, but not job applications", async () => {
+  const { value } = parseInquiry(sample);
+  const env = { LEADS_SECRET: "s", DESK_URL: "https://desk.example/" };
+  const sent = await sendInquiryToDesk(value, {
+    env,
+    send: async (url, req) => {
+      assert.equal(url, "https://desk.example/api/leads");
+      assert.equal(req.headers.Authorization, "Bearer s");
+      assert.equal(JSON.parse(req.body).inquiry.id, value.id);
+      return Response.json({ ok: true, id: 1 });
+    },
+  });
+  assert.deepEqual(sent, { ok: true });
+  assert.equal((await sendInquiryToDesk(value, { env: {}, send: () => assert.fail() })).ok, false);
+  assert.equal((await sendInquiryToDesk({ ...value, projectTypes: ["Join as Creative"] }, { env, send: () => assert.fail() })).reason, "not_a_lead");
+  assert.equal((await sendInquiryToDesk(value, { env, send: async () => new Response(null, { status: 401 }) })).reason, "desk_401");
+  assert.equal((await sendInquiryToDesk(value, { env, send: async () => { throw Error("offline"); } })).reason, "desk_unreachable");
 });
