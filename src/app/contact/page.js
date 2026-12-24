@@ -819,6 +819,7 @@ function ContactForm({ form, setForm, toggleType, onSubmit, submitting, errorMsg
               {errorMsg}
             </div>
           )}
+          <p style={{ margin: 0, fontSize: 14, color: "var(--ink-45)" }}>By sending this, you agree that we reply to you by email.</p>
           <SubmitBtn submitting={submitting} />
         </form>
       </div>
