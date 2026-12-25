@@ -99,6 +99,25 @@ export async function sendInquiryToDesk(inquiry, { env = process.env, send = fet
   }
 }
 
+// After an application is saved, Desk sends the person a thank-you email (if that is switched on in Desk).
+// Only the reference and the address are passed on. A failure here never affects the application.
+export async function askDeskToThankApplicant(inquiry, { env = process.env, send = fetch } = {}) {
+  if (!deskConfigured(env) || !inquiry.projectTypes.includes("Join as Creative")) return { ok: false, reason: "not_needed" };
+  const desk = (env.DESK_URL?.trim() || "https://desk.yenoh.in").replace(/\/+$/, "");
+  try {
+    const response = await send(desk + "/api/applications", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + env.LEADS_SECRET.trim(), "Content-Type": "application/json" },
+      body: JSON.stringify({ id: inquiry.id, email: inquiry.email }),
+      signal: AbortSignal.timeout(10000),
+      cache: "no-store",
+    });
+    return response.ok ? { ok: true } : { ok: false, reason: "desk_" + response.status };
+  } catch {
+    return { ok: false, reason: "desk_unreachable" };
+  }
+}
+
 export function inquiryMode(env) {
   // A production local file is only supported on a host with an explicitly mounted volume.
   if (env.VERCEL === "1") return "email";

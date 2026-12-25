@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
 import { isAuthorized } from "@/utils/adminAuth";
-import { INQUIRY_FALLBACK, callSheet, deskConfigured, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sendInquiryToDesk, sheetConfigured } from "@/utils/inquiries.mjs";
+import { INQUIRY_FALLBACK, askDeskToThankApplicant, callSheet, deskConfigured, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sendInquiryToDesk, sheetConfigured } from "@/utils/inquiries.mjs";
 
 import { addInquiry, changeInquiry, hasBlobStorage, listInquiries } from "@/utils/inquiryStore";
 
@@ -116,6 +116,7 @@ export async function POST(request) {
       return unavailable();
     }
   }
+  after(() => askDeskToThankApplicant(inquiry));
   return NextResponse.json({ success: true, id: inquiry.id }, { status: 201 });
 }
 

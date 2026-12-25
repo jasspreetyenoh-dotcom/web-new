@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sendInquiryToDesk } from "../src/utils/inquiries.mjs";
+import { askDeskToThankApplicant, callSheet, enquiryRecipients, inquiryMode, parseInquiry, sendInquiryEmail, sendInquiryToDesk } from "../src/utils/inquiries.mjs";
 
 const sample = { name: " Demo Name ", email: "Demo@example.com", company: "Example", projectTypes: ["Website Design", "Website Design"], message: "Pilot project" };
 
@@ -60,6 +60,24 @@ test("sheet calls send the secret and only report success on ok", async () => {
   const ok = await callSheet("list", {}, { env, send: async (url, req) => { assert.equal(JSON.parse(req.body).secret, "s"); return Response.json({ ok: true, inquiries: [] }); } });
   assert.equal(ok.ok, true);
   assert.equal((await callSheet("list", {}, { env, send: async () => Response.json({ ok: false, error: "bad" }) })).ok, false);
+});
+
+test("asks Desk to thank applicants only, and passes on nothing but the reference and address", async () => {
+  const { value } = parseInquiry({ ...sample, projectTypes: ["Join as Creative", "Freelance"] });
+  const env = { LEADS_SECRET: "s", DESK_URL: "https://desk.example/" };
+  const sent = await askDeskToThankApplicant(value, {
+    env,
+    send: async (url, req) => {
+      assert.equal(url, "https://desk.example/api/applications");
+      assert.equal(req.headers.Authorization, "Bearer s");
+      assert.deepEqual(JSON.parse(req.body), { id: value.id, email: value.email });
+      return Response.json({ ok: true });
+    },
+  });
+  assert.deepEqual(sent, { ok: true });
+  assert.equal((await askDeskToThankApplicant(parseInquiry(sample).value, { env, send: () => assert.fail() })).reason, "not_needed");
+  assert.equal((await askDeskToThankApplicant(value, { env: {}, send: () => assert.fail() })).ok, false);
+  assert.equal((await askDeskToThankApplicant(value, { env, send: async () => { throw Error("offline"); } })).reason, "desk_unreachable");
 });
 
 test("sends client enquiries to Desk with the secret, but not job applications", async () => {

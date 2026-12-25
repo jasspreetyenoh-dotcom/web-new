@@ -237,6 +237,8 @@ export default function JoinCreative({ visible = true }) {
 
                 {error && <p className="jc-error" role="alert">{error}</p>}
 
+                <p style={{ margin: 0, fontSize: 14, opacity: 0.7 }}>By sending this, you agree that we reply to you by email.</p>
+
                 <button type="submit" className="btn jc-submit" disabled={sending}>
                   {sending ? "Sending…" : "Send application →"}
                 </button>
