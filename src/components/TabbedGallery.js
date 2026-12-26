@@ -226,7 +226,7 @@ const MobileWebTile = ({ item, openLightbox, index }) => {
   );
 };
 
-export default function TabbedGallery({ gallery = [] }) {
+export default function TabbedGallery({ gallery = [], reelsHeading, graphicsHeading }) {
   const [activeTab, setActiveTab] = useState("All");
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -694,7 +694,7 @@ export default function TabbedGallery({ gallery = [] }) {
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#E1306C" }} />
                 <h3 style={{ fontFamily: "var(--font-headings)", fontWeight: 900, fontSize: "clamp(20px, 4vw, 32px)", textTransform: "uppercase", margin: 0, color: "var(--ink)", lineHeight: 1.1 }}>
-                  {isMobile ? "REELS" : "High-Converting Reels & Short Videos"}
+                  {reelsHeading || (isMobile ? "REELS" : "High-Converting Reels & Short Videos")}
                 </h3>
               </div>
 
@@ -1038,7 +1038,7 @@ export default function TabbedGallery({ gallery = [] }) {
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--yellow)", border: "1px solid var(--ink)" }} />
                 <h3 style={{ fontFamily: "var(--font-headings)", fontWeight: 900, fontSize: "clamp(20px, 4vw, 32px)", textTransform: "uppercase", margin: 0, color: "var(--ink)", lineHeight: 1.1 }}>
-                  {isMobile ? "POSTS" : "Social Posts & Campaign Creatives"}
+                  {graphicsHeading || (isMobile ? "POSTS" : "Social Posts & Campaign Creatives")}
                 </h3>
               </div>
 

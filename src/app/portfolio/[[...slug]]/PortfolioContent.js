@@ -366,7 +366,7 @@ export default function PortfolioContent({ slug }) {
 
               {/* Categorized Gallery */}
               <section className="cs-section" style={{ padding: "0 40px 120px", maxWidth: "1400px", margin: "0 auto" }}>
-                <TabbedGallery gallery={activeProject.gallery} />
+                <TabbedGallery gallery={activeProject.gallery} reelsHeading={activeProject.reelsHeading} graphicsHeading={activeProject.graphicsHeading} />
               </section>
 
               </motion.div>

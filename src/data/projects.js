@@ -3,6 +3,44 @@ import { getCloudinaryUrl, getCloudinaryVideoUrl } from "../utils/cloudinary";
 
 const RAW_PROJECTS = [
   {
+    id: "sat-kartaar-foundation",
+    name: "Sat Kartaar Foundation",
+    slug: "sat-kartaar-foundation",
+    industry: "Cultural Heritage & Documentary Media",
+    category: "Film & Video Production",
+    year: "2026",
+    aspectRatio: "9/16",
+    color: "#182C45",
+    image: "/portfolio-media/sat-kartaar/family-cover.jpg",
+    summary: "A cinematic short-form series honouring the Chaar Sahibzade and Sikh heritage during the Shaheedi Dihaṛe.",
+    challenge: "Retell a deeply meaningful history in vertical short-form video, keeping reverence, clarity and the cultural context at the centre of every episode.",
+    solution: "YENOH developed the narrative, voiceover direction, respectful visual storytelling, animated captions and cinematic motion design for a chronological series.",
+    platforms: "Instagram Reels, Facebook Reels",
+    deliverables: [
+      "Episode 01 — The Khalsa and the events at Anandpur Sahib",
+      "Episode 02 — A Family Devoted to Humanity",
+      "Episode 03 — The Separation at River Sarsa (revised edit)",
+      "Narrative scripts and voiceover direction",
+      "Motion graphics, English captions and end-card design",
+      "Vertical 9:16 edits for social media"
+    ],
+    services: ["Creative Direction", "Script Writing", "Video Production", "Reels", "Motion Graphics", "Caption Design"],
+    reelsHeading: "Chaar Sahibzade — Selected Reel Excerpts",
+    graphicsHeading: "Selected Frames from the Series",
+    gallery: [
+      { type: "video", category: "Reels", src: "/portfolio-media/sat-kartaar/episode-01-excerpt.mp4", caption: "01 — Anandpur Sahib · silent portfolio excerpt", aspectRatio: "9/16" },
+      { type: "video", category: "Reels", src: "/portfolio-media/sat-kartaar/episode-02-excerpt.mp4", caption: "02 — A Family Devoted to Humanity · silent portfolio excerpt", aspectRatio: "9/16" },
+      { type: "video", category: "Reels", src: "/portfolio-media/sat-kartaar/episode-03-excerpt.mp4", caption: "03 — The Separation at River Sarsa · revised-edit excerpt (silent)", aspectRatio: "9/16" },
+      { type: "image", category: "Film Stills", src: "/portfolio-media/sat-kartaar/khalsa-episode.jpg", caption: "Episode 01 — The Khalsa at Anandpur Sahib", aspectRatio: "9/16" },
+      { type: "image", category: "Film Stills", src: "/portfolio-media/sat-kartaar/family-origins.jpg", caption: "Episode 02 — Family and heritage", aspectRatio: "9/16" },
+      { type: "image", category: "Film Stills", src: "/portfolio-media/sat-kartaar/mata-gujri.jpg", caption: "Episode 02 — Mata Gujri Ji", aspectRatio: "9/16" },
+      { type: "image", category: "Film Stills", src: "/portfolio-media/sat-kartaar/four-sahibzade.jpg", caption: "Episode 02 — The Chaar Sahibzade", aspectRatio: "9/16" },
+      { type: "image", category: "Film Stills", src: "/portfolio-media/sat-kartaar/family-cover.jpg", caption: "Episode 02 — Closing frame", aspectRatio: "9/16" },
+      { type: "image", category: "Film Stills", src: "/portfolio-media/sat-kartaar/sarsa-episode.jpg", caption: "Episode 03 — Visual storytelling", aspectRatio: "9/16" }
+    ],
+    nextProjectSlug: "punjab-immigration"
+  },
+  {
     id: "punjab-immigration",
     name: "Punjab Immigration",
     slug: "punjab-immigration",
